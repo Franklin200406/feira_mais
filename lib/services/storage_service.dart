@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:firebase_storage/firebase_storage.dart';
@@ -21,19 +22,33 @@ class StorageService {
 
   /// Envia a imagem para `path` (ex.: `products/{ownerId}/{productId}/capa.jpg`)
   /// e devolve a URL de download. Aceita `File` ou `XFile`.
+  ///
+  /// Sem limite de tempo o SDK repete o envio por até 10 minutos quando o
+  /// Storage está indisponível (ou não foi ativado no projeto) e a tela fica
+  /// presa em "Salvando...". Por isso o envio é cancelado após [uploadTimeout]
+  /// e a falha chega ao usuário como `TimeoutException`.
   Future<String> uploadImage(Object file, String path) async {
     final ref = _storage.ref(path);
     final metadata = SettableMetadata(contentType: 'image/jpeg');
+    final UploadTask task;
     if (file is XFile) {
       final bytes = await file.readAsBytes();
-      await ref.putData(bytes, metadata);
+      task = ref.putData(bytes, metadata);
     } else if (file is File) {
-      await ref.putFile(file, metadata);
+      task = ref.putFile(file, metadata);
     } else {
       throw ArgumentError('Use File ou XFile');
     }
+    try {
+      await task.timeout(uploadTimeout);
+    } on TimeoutException {
+      await task.cancel();
+      rethrow;
+    }
     return ref.getDownloadURL();
   }
+
+  static const uploadTimeout = Duration(seconds: 30);
 
   /// Ignora URLs que não são do Firebase Storage ou arquivos inexistentes.
   Future<void> deleteByUrl(String url) async {
