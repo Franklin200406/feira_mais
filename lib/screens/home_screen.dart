@@ -2,8 +2,14 @@ import 'dart:ui';
 
 import 'package:flutter/material.dart';
 
-import '../data/products.dart';
+import 'package:provider/provider.dart';
+
 import '../models/product.dart';
+import '../providers/auth_provider.dart';
+import '../providers/product_provider.dart';
+import '../providers/store_provider.dart';
+import '../widgets/state_views.dart';
+import 'search_screen.dart';
 import '../screens/notifications_screen.dart';
 import '../screens/cart_screen.dart';
 import '../screens/categories_screen.dart';
@@ -27,22 +33,70 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   late String selectedCategory = widget.initialCategory;
 
-  List<Product> get filteredProducts {
+  List<Product> _filtered(List<Product> all) {
     if (selectedCategory == 'Tudo') {
-      return products;
+      return all;
     }
 
-    return products
+    return all
         .where((product) => product.category == selectedCategory)
         .toList();
   }
 
-  List<Product> get saleProducts {
-    return filteredProducts.where((product) => product.isOnSale).toList();
+  Future<void> _refresh() async {
+    final products = context.read<ProductProvider>();
+    final stores = context.read<StoreProvider>();
+    await Future.wait([products.refresh(), stores.refresh()]);
   }
 
-  List<Product> get regularProducts {
-    return filteredProducts.where((product) => !product.isOnSale).toList();
+  Widget _buildContent(ProductProvider products, StoreProvider stores) {
+    if (products.loading && products.all.isEmpty) {
+      return const ProductGridSkeleton();
+    }
+
+    if (products.error != null && products.all.isEmpty) {
+      return ErrorView(message: products.error!, onRetry: _refresh);
+    }
+
+    if (products.all.isEmpty) {
+      return const EmptyView(
+        icon: Icons.storefront_outlined,
+        title: 'Ainda não há produtos por aqui',
+        hint: 'Cadastre sua loja e seus produtos na Central do Vendedor '
+            '(menu Mais) para aparecerem na vitrine.',
+      );
+    }
+
+    final visible = _filtered(products.all);
+    final saleProducts = visible.where((p) => p.isOnSale).toList();
+    final regularProducts = visible.where((p) => !p.isOnSale).toList();
+    final carouselStores = stores.topSellers.isNotEmpty
+        ? stores.topSellers
+        : stores.all.take(5).toList();
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (selectedCategory == 'Tudo' && carouselStores.isNotEmpty) ...[
+          OutdoorCarousel(stores: carouselStores),
+          const SizedBox(height: 24),
+        ],
+        if (visible.isEmpty)
+          const EmptyView(
+            icon: Icons.search_off,
+            title: 'Nenhum produto nesta categoria',
+          ),
+        if (saleProducts.isNotEmpty) ...[
+          _buildSectionTitle('Ofertas'),
+          ProductGrid(products: saleProducts),
+          const SizedBox(height: 28),
+        ],
+        if (regularProducts.isNotEmpty) ...[
+          _buildSectionTitle('Produtos'),
+          ProductGrid(products: regularProducts),
+        ],
+      ],
+    );
   }
 
   Widget _buildSectionTitle(String title) {
@@ -65,6 +119,7 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   void _showProfilePopup(BuildContext context) {
+  final auth = context.read<AuthProvider>();
   showGeneralDialog(
     context: context,
     barrierDismissible: true,
@@ -134,22 +189,23 @@ class _HomeScreenState extends State<HomeScreen> {
                               ),
                             ),
                             const SizedBox(width: 14),
-                            const Expanded(
+                            Expanded(
                               child: Column(
                                 crossAxisAlignment:
                                     CrossAxisAlignment.start,
                                 children: [
                                   Text(
-                                    'Usuário Feira +',
-                                    style: TextStyle(
+                                    auth.profile?.name ?? 'Usuário Feira +',
+                                    style: const TextStyle(
                                       fontSize: 18,
                                       fontWeight: FontWeight.bold,
                                     ),
                                   ),
-                                  SizedBox(height: 4),
+                                  const SizedBox(height: 4),
                                   Text(
-                                    'Nenhuma conta conectada',
-                                    style: TextStyle(
+                                    auth.user?.email ??
+                                        'Nenhuma conta conectada',
+                                    style: const TextStyle(
                                       fontSize: 14,
                                       color: Colors.grey,
                                     ),
@@ -158,36 +214,6 @@ class _HomeScreenState extends State<HomeScreen> {
                               ),
                             ),
                           ],
-                        ),
-                        const SizedBox(height: 24),
-                        const Divider(),
-                        ListTile(
-                          contentPadding: EdgeInsets.zero,
-                          leading: Icon(
-                            Icons.person_add_outlined,
-                            color: Colors.black,
-                          ),
-                          title: Text(
-                            'Adicionar conta',
-                            style: TextStyle(
-                              fontWeight: FontWeight.w500,
-                            ),
-                          ),
-                          onTap: () {},
-                        ),
-                        ListTile(
-                          contentPadding: EdgeInsets.zero,
-                          leading: Icon(
-                            Icons.switch_account_outlined,
-                            color: Colors.black,
-                          ),
-                          title: Text(
-                            'Trocar de conta',
-                            style: TextStyle(
-                              fontWeight: FontWeight.w500,
-                            ),
-                          ),
-                          onTap: () {},
                         ),
                       ],
                     ),
@@ -223,10 +249,16 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
+final products = context.watch<ProductProvider>();
+final stores = context.watch<StoreProvider>();
+
 return Scaffold(
   backgroundColor: Colors.white,
 
-  body: CustomScrollView(
+  body: RefreshIndicator(
+    onRefresh: _refresh,
+    child: CustomScrollView(
+    physics: const AlwaysScrollableScrollPhysics(),
     slivers: [
       // Cabeçalho superior fixo
       SliverAppBar(
@@ -260,8 +292,17 @@ return Scaffold(
             // Barra de pesquisa
             Expanded(
               child: TextField(
+                readOnly: true,
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => const SearchScreen(),
+                    ),
+                  );
+                },
                 decoration: InputDecoration(
-                  hintText: 'Pesquisar produtos ou lojas',
+                  hintText: 'Pesquisar produtos',
                   hintStyle: const TextStyle(
                     color: Colors.grey,
                   ),
@@ -320,28 +361,13 @@ return Scaffold(
         sliver: SliverList(
           delegate: SliverChildListDelegate(
             [
-              if (selectedCategory == 'Tudo') ...[
-                const OutdoorCarousel(),
-
-                const SizedBox(height: 24),
-              ],
-              // Produtos em promoção
-              if (saleProducts.isNotEmpty) ...[
-                _buildSectionTitle('Ofertas'),
-                ProductGrid(products: saleProducts),
-                const SizedBox(height: 28),
-              ],
-
-              // Produtos sem promoção
-              if (regularProducts.isNotEmpty) ...[
-                _buildSectionTitle('Produtos'),
-                ProductGrid(products: regularProducts),
-              ],
+              _buildContent(products, stores),
             ],
           ),
         ),
       ),
     ],
+  ),
   ),
 
   // Barra de navegação inferior fixa

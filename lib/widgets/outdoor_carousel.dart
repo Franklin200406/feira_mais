@@ -2,14 +2,15 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
-import '../data/stores.dart';
 import '../models/store.dart';
 import '../screens/store_screen.dart';
 import 'store_avatar.dart';
 
 // Carrossel da tela inicial com as lojas que mais venderam no trimestre
 class OutdoorCarousel extends StatefulWidget {
-  const OutdoorCarousel({super.key});
+  final List<Store> stores;
+
+  const OutdoorCarousel({super.key, required this.stores});
 
   @override
   State<OutdoorCarousel> createState() => _OutdoorCarouselState();
@@ -18,7 +19,6 @@ class OutdoorCarousel extends StatefulWidget {
 class _OutdoorCarouselState extends State<OutdoorCarousel> {
   final PageController _pageController = PageController(viewportFraction: 0.90);
 
-  final List<Store> _stores = topSellerStores;
 
   Timer? _timer;
 
@@ -29,11 +29,11 @@ class _OutdoorCarouselState extends State<OutdoorCarousel> {
     super.initState();
 
     _timer = Timer.periodic(const Duration(seconds: 5), (timer) {
-      if (!_pageController.hasClients) {
+      if (!_pageController.hasClients || widget.stores.length < 2) {
         return;
       }
 
-      final nextPage = (_currentPage + 1) % _stores.length;
+      final nextPage = (_currentPage + 1) % widget.stores.length;
 
       _pageController.animateToPage(
         nextPage,
@@ -75,14 +75,14 @@ class _OutdoorCarouselState extends State<OutdoorCarousel> {
           width: double.infinity,
           child: PageView.builder(
             controller: _pageController,
-            itemCount: _stores.length,
+            itemCount: widget.stores.length,
             onPageChanged: (index) {
               setState(() {
                 _currentPage = index;
               });
             },
             itemBuilder: (context, index) {
-              final store = _stores[index];
+              final store = widget.stores[index];
 
               return Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 4),
@@ -106,7 +106,7 @@ class _OutdoorCarouselState extends State<OutdoorCarousel> {
 
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
-          children: List.generate(_stores.length, (index) {
+          children: List.generate(widget.stores.length, (index) {
             final isActive = index == _currentPage;
 
             return AnimatedContainer(
@@ -140,7 +140,10 @@ class _StoreBanner extends StatelessWidget {
         fit: StackFit.expand,
         children: [
           // Foto da loja
-          Image.network(
+          if (store.imageUrl.isEmpty)
+            Container(color: store.color)
+          else
+            Image.network(
             store.imageUrl,
             fit: BoxFit.cover,
             loadingBuilder: (context, child, loadingProgress) {
@@ -191,35 +194,36 @@ class _StoreBanner extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 // Posição no ranking
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 8,
-                    vertical: 4,
-                  ),
-                  decoration: BoxDecoration(
-                    color: Colors.orange,
-                    borderRadius: BorderRadius.circular(6),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Icon(
-                        Icons.emoji_events,
-                        size: 14,
-                        color: Colors.white,
-                      ),
-                      const SizedBox(width: 4),
-                      Text(
-                        '${store.salesRank}º mais vendido',
-                        style: const TextStyle(
+                if (store.isTopSeller)
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 4,
+                    ),
+                    decoration: BoxDecoration(
+                      color: Colors.orange,
+                      borderRadius: BorderRadius.circular(6),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(
+                          Icons.emoji_events,
+                          size: 14,
                           color: Colors.white,
-                          fontSize: 12,
-                          fontWeight: FontWeight.bold,
                         ),
-                      ),
-                    ],
+                        const SizedBox(width: 4),
+                        Text(
+                          '${store.salesRank}º mais vendido',
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 12,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
-                ),
 
                 const Spacer(),
 
@@ -254,7 +258,9 @@ class _StoreBanner extends StatelessWidget {
                 const SizedBox(height: 2),
 
                 Text(
-                  '${store.quarterlyOrders} pedidos • Ver vitrine ›',
+                  store.quarterlyOrders == null
+                      ? 'Ver vitrine ›'
+                      : '${store.quarterlyOrders} pedidos • Ver vitrine ›',
                   style: const TextStyle(
                     color: Colors.orange,
                     fontSize: 13,

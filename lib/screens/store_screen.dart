@@ -1,29 +1,47 @@
 import 'package:flutter/material.dart';
 
-import '../data/products.dart';
-import '../models/product.dart';
+import 'package:provider/provider.dart';
+
 import '../models/store.dart';
+import '../providers/auth_provider.dart';
+import '../providers/product_provider.dart';
+import '../providers/store_provider.dart';
+import '../utils/product_filter.dart';
 import '../widgets/product_grid.dart';
+import '../widgets/state_views.dart';
 import '../widgets/store_avatar.dart';
+import 'store_form_screen.dart';
 
 // Vitrine com todos os produtos de uma loja
-class StoreScreen extends StatelessWidget {
+class StoreScreen extends StatefulWidget {
   final Store store;
 
   const StoreScreen({super.key, required this.store});
 
-  List<Product> get storeProducts {
-    return products.where((product) => product.storeId == store.id).toList();
-  }
+  @override
+  State<StoreScreen> createState() => _StoreScreenState();
+}
+
+class _StoreScreenState extends State<StoreScreen> {
+  String _query = '';
 
   @override
   Widget build(BuildContext context) {
-    final saleProducts = storeProducts
-        .where((product) => product.isOnSale)
-        .toList();
-    final regularProducts = storeProducts
-        .where((product) => !product.isOnSale)
-        .toList();
+    // Usa a versão mais recente da loja (ex.: após edição)
+    final store =
+        context.watch<StoreProvider>().byId(widget.store.id) ?? widget.store;
+    final productProvider = context.watch<ProductProvider>();
+    final isOwner = context.watch<AuthProvider>().user?.uid == store.ownerId;
+
+    final storeProducts = productProvider.byStore(store.id);
+    final q = normalizeText(_query);
+    final shown = q.isEmpty
+        ? storeProducts
+        : storeProducts
+            .where((p) => normalizeText(p.name).contains(q))
+            .toList();
+    final saleProducts = shown.where((p) => p.isOnSale).toList();
+    final regularProducts = shown.where((p) => !p.isOnSale).toList();
 
     return Scaffold(
       backgroundColor: Colors.white,
@@ -124,7 +142,7 @@ class StoreScreen extends StatelessWidget {
                         Expanded(
                           child: Text(
                             '${store.salesRank}ª loja que mais vendeu no '
-                            'trimestre • ${store.quarterlyOrders} pedidos',
+                            'trimestre${store.quarterlyOrders == null ? '' : ' • ${store.quarterlyOrders} pedidos'}',
                             style: const TextStyle(
                               fontSize: 14,
                               fontWeight: FontWeight.w600,
@@ -150,11 +168,20 @@ class StoreScreen extends StatelessWidget {
                         icon: Icons.location_on_outlined,
                         text: '${store.address} – Feira de Santana, BA',
                       ),
-                      const SizedBox(height: 12),
-                      _StoreInfoRow(
-                        icon: Icons.storefront_outlined,
-                        text: store.slogan,
-                      ),
+                      if (store.phone.isNotEmpty) ...[
+                        const SizedBox(height: 12),
+                        _StoreInfoRow(
+                          icon: Icons.phone_outlined,
+                          text: store.phone,
+                        ),
+                      ],
+                      if (store.slogan.isNotEmpty) ...[
+                        const SizedBox(height: 12),
+                        _StoreInfoRow(
+                          icon: Icons.storefront_outlined,
+                          text: store.slogan,
+                        ),
+                      ],
                       const SizedBox(height: 12),
                       _StoreInfoRow(
                         icon: Icons.shopping_bag_outlined,
@@ -164,20 +191,47 @@ class StoreScreen extends StatelessWidget {
                   ),
                 ),
 
-                const SizedBox(height: 28),
+                if (isOwner) ...[
+                  const SizedBox(height: 12),
+                  OutlinedButton.icon(
+                    onPressed: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => StoreFormScreen(store: store),
+                        ),
+                      );
+                    },
+                    icon: const Icon(Icons.edit_outlined),
+                    label: const Text('Editar loja'),
+                  ),
+                ],
 
-                if (storeProducts.isEmpty)
-                  Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 40),
-                    child: Text(
-                      'Esta loja ainda não tem produtos na vitrine.',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        fontSize: 15,
-                        color: Colors.grey.shade600,
-                      ),
+                const SizedBox(height: 24),
+
+                if (productProvider.loading && storeProducts.isEmpty)
+                  const ProductGridSkeleton(count: 4)
+                else if (storeProducts.isEmpty)
+                  const EmptyView(
+                    icon: Icons.shopping_bag_outlined,
+                    title: 'Esta loja ainda não tem produtos na vitrine.',
+                  )
+                else ...[
+                  TextField(
+                    onChanged: (v) => setState(() => _query = v),
+                    decoration: const InputDecoration(
+                      hintText: 'Buscar nesta loja',
+                      prefixIcon: Icon(Icons.search),
+                      contentPadding: EdgeInsets.symmetric(vertical: 0),
                     ),
                   ),
+                  const SizedBox(height: 20),
+                  if (shown.isEmpty)
+                    const EmptyView(
+                      icon: Icons.search_off,
+                      title: 'Nenhum produto encontrado',
+                    ),
+                ],
 
                 // Produtos em promoção
                 if (saleProducts.isNotEmpty) ...[

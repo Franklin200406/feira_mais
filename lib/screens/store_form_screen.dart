@@ -1,17 +1,20 @@
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:provider/provider.dart';
 
-import '../data/user_stores.dart';
-import '../models/seller.dart';
 import '../models/store.dart';
-import '../widgets/category_carousel.dart';
-import 'seller_central_screen.dart';
+import '../providers/auth_provider.dart';
+import '../providers/store_provider.dart';
+import '../utils/categories.dart';
+import '../utils/validators.dart' as v;
+import '../widgets/image_picker_field.dart';
 
-// Cadastro do vendedor e criação (ou edição) de uma loja própria
+/// Criar ou editar uma loja (também é o "perfil da loja").
 class StoreFormScreen extends StatefulWidget {
-  // Loja a editar; nulo quando é uma loja nova
-  final Store? store;
-
   const StoreFormScreen({super.key, this.store});
+
+  /// Loja a editar; nulo quando é uma loja nova.
+  final Store? store;
 
   @override
   State<StoreFormScreen> createState() => _StoreFormScreenState();
@@ -19,25 +22,14 @@ class StoreFormScreen extends StatefulWidget {
 
 class _StoreFormScreenState extends State<StoreFormScreen> {
   final _formKey = GlobalKey<FormState>();
-
-  // Cadastro do vendedor
-  final _sellerNameController = TextEditingController();
-  final _emailController = TextEditingController();
-  final _phoneController = TextEditingController();
-
-  // Dados da loja
-  final _storeNameController = TextEditingController();
+  final _nameController = TextEditingController();
   final _addressController = TextEditingController();
   final _sloganController = TextEditingController();
-  final _imageUrlController = TextEditingController();
-
-  static final List<String> segments = CategoryCarousel.categories
-      .where((category) => category != 'Tudo')
-      .toList();
+  final _phoneController = TextEditingController();
 
   static const List<Color> brandColors = [
-    Colors.deepPurple,
-    Colors.orange,
+    Color(0xFFF57C00),
+    Color(0xFF673AB7),
     Color(0xFFD32F2F),
     Color(0xFF1565C0),
     Color(0xFF2E7D32),
@@ -48,455 +40,258 @@ class _StoreFormScreenState extends State<StoreFormScreen> {
 
   String? _segment;
   Color _color = brandColors.first;
-  bool _acceptedTerms = false;
+  XFile? _image;
+  bool _removeExistingImage = false;
+  bool _saving = false;
 
-  bool get isEditing => widget.store != null;
+  bool get _isEditing => widget.store != null;
+
+  List<String> get _segments {
+    final current = widget.store?.segment;
+    if (current != null &&
+        current.isNotEmpty &&
+        !productCategories.contains(current)) {
+      return [...productCategories, current];
+    }
+    return productCategories;
+  }
 
   @override
   void initState() {
     super.initState();
-
-    final seller = UserStores.seller;
-    if (seller != null) {
-      _sellerNameController.text = seller.name;
-      _emailController.text = seller.email;
-      _phoneController.text = seller.phone;
-    }
-
     final store = widget.store;
     if (store != null) {
-      _storeNameController.text = store.name;
+      _nameController.text = store.name;
       _addressController.text = store.address;
       _sloganController.text = store.slogan;
-      _imageUrlController.text = store.imageUrl;
-      _segment = segments.contains(store.segment) ? store.segment : null;
+      _phoneController.text = store.phone;
+      _segment = store.segment.isEmpty ? null : store.segment;
       _color = store.color;
-      _acceptedTerms = true;
+    } else {
+      _phoneController.text =
+          context.read<AuthProvider>().profile?.phone ?? '';
     }
-
-    // Atualiza a prévia da foto enquanto o usuário digita
-    _imageUrlController.addListener(() {
-      setState(() {});
-    });
   }
 
   @override
   void dispose() {
-    _sellerNameController.dispose();
-    _emailController.dispose();
-    _phoneController.dispose();
-    _storeNameController.dispose();
+    _nameController.dispose();
     _addressController.dispose();
     _sloganController.dispose();
-    _imageUrlController.dispose();
+    _phoneController.dispose();
     super.dispose();
   }
 
-  String? _required(String? value) {
-    if (value == null || value.trim().isEmpty) {
-      return 'Campo obrigatório';
-    }
-    return null;
-  }
+  Future<void> _submit() async {
+    if (!_formKey.currentState!.validate()) return;
+    final provider = context.read<StoreProvider>();
+    final messenger = ScaffoldMessenger.of(context);
+    final navigator = Navigator.of(context);
+    setState(() => _saving = true);
 
-  String? _validateEmail(String? value) {
-    final error = _required(value);
-    if (error != null) {
-      return error;
-    }
-    if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(value!.trim())) {
-      return 'Informe um e-mail válido';
-    }
-    return null;
-  }
-
-  String? _validatePhone(String? value) {
-    final error = _required(value);
-    if (error != null) {
-      return error;
-    }
-    final digits = value!.replaceAll(RegExp(r'\D'), '');
-    if (digits.length < 10 || digits.length > 11) {
-      return 'Informe o telefone com DDD';
-    }
-    return null;
-  }
-
-  String? _validateImageUrl(String? value) {
-    if (value == null || value.trim().isEmpty) {
-      return null;
-    }
-    if (!value.trim().startsWith('http')) {
-      return 'O link deve começar com http:// ou https://';
-    }
-    return null;
-  }
-
-  void _submit() {
-    if (!_formKey.currentState!.validate()) {
-      return;
-    }
-
-    if (!_acceptedTerms) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          behavior: SnackBarBehavior.floating,
-          content: Text('Aceite os termos para continuar'),
-        ),
-      );
-      return;
-    }
-
-    UserStores.saveSeller(
-      Seller(
-        name: _sellerNameController.text.trim(),
-        email: _emailController.text.trim(),
-        phone: _phoneController.text.trim(),
-      ),
-    );
-
+    final base = widget.store;
     final store = Store(
-      id: widget.store?.id ?? 'user-${DateTime.now().millisecondsSinceEpoch}',
-      name: _storeNameController.text.trim(),
+      id: base?.id ?? '',
+      ownerId: base?.ownerId ?? '',
+      name: _nameController.text.trim(),
       segment: _segment!,
       address: _addressController.text.trim(),
       slogan: _sloganController.text.trim(),
-      imageUrl: _imageUrlController.text.trim(),
+      phone: _phoneController.text.trim(),
+      imageUrl: (_removeExistingImage && _image == null)
+          ? ''
+          : (base?.imageUrl ?? ''),
       color: _color,
+      salesRank: base?.salesRank,
+      quarterlyOrders: base?.quarterlyOrders,
     );
 
-    if (isEditing) {
-      UserStores.update(store);
-      Navigator.of(context).pop();
+    final ok = _isEditing
+        ? await provider.update(store, image: _image)
+        : await provider.create(store, image: _image);
+
+    if (!mounted) return;
+    setState(() => _saving = false);
+    if (ok) {
+      messenger.showSnackBar(SnackBar(
+        content: Text(_isEditing
+            ? 'Loja "${store.name}" atualizada.'
+            : 'Loja "${store.name}" criada com sucesso!'),
+      ));
+      navigator.pop();
     } else {
-      UserStores.add(store);
-      // Leva direto para a Central de Vendedores, onde a loja nova aparece
-      Navigator.of(context).pushReplacement(
-        MaterialPageRoute(builder: (context) => const SellerCentralScreen()),
-      );
+      messenger.showSnackBar(SnackBar(
+        backgroundColor: Theme.of(context).colorScheme.error,
+        content: Text(provider.error ?? 'Não foi possível salvar a loja.'),
+      ));
     }
-
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        backgroundColor: Colors.deepPurple,
-        behavior: SnackBarBehavior.floating,
-        content: Text(
-          isEditing
-              ? 'Loja "${store.name}" atualizada'
-              : 'Loja "${store.name}" criada com sucesso!',
-        ),
-      ),
-    );
-  }
-
-  InputDecoration _inputDecoration(
-    String label,
-    IconData icon, {
-    String? hint,
-  }) {
-    return InputDecoration(
-      labelText: label,
-      hintText: hint,
-      prefixIcon: Icon(icon, color: Colors.deepPurple),
-      filled: true,
-      fillColor: Colors.grey.shade100,
-      border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-        borderSide: BorderSide.none,
-      ),
-      focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: Colors.deepPurple, width: 1.5),
-      ),
-    );
   }
 
   @override
   Widget build(BuildContext context) {
-    final imageUrl = _imageUrlController.text.trim();
-
+    final scheme = Theme.of(context).colorScheme;
     return Scaffold(
-      backgroundColor: Colors.white,
-
-      appBar: AppBar(
-        backgroundColor: Colors.deepPurple,
-        foregroundColor: Colors.white,
-        elevation: 0,
-        title: Text(
-          isEditing ? 'Editar loja' : 'Vender',
-          style: const TextStyle(fontWeight: FontWeight.bold),
-        ),
-      ),
-
-      body: Form(
-        key: _formKey,
-        child: ListView(
-          padding: const EdgeInsets.all(16),
-          children: [
-            if (!isEditing) ...[
-              // Apresentação
-              Container(
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: Colors.deepPurple.shade50,
-                  borderRadius: BorderRadius.circular(14),
+      appBar: AppBar(title: Text(_isEditing ? 'Editar loja' : 'Nova loja')),
+      body: AbsorbPointer(
+        absorbing: _saving,
+        child: Form(
+          key: _formKey,
+          child: ListView(
+            padding: const EdgeInsets.all(16),
+            children: [
+              if (!_isEditing)
+                Container(
+                  padding: const EdgeInsets.all(16),
+                  margin: const EdgeInsets.only(bottom: 20),
+                  decoration: BoxDecoration(
+                    color: scheme.primaryContainer.withValues(alpha: 0.5),
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  child: const Row(
+                    children: [
+                      Icon(Icons.storefront_outlined, size: 36),
+                      SizedBox(width: 12),
+                      Expanded(
+                        child: Text(
+                          'Crie sua loja no Feira + e venda para clientes de '
+                          'Feira de Santana e região.',
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-                child: const Row(
-                  children: [
-                    Icon(
-                      Icons.storefront_outlined,
-                      size: 40,
-                      color: Colors.deepPurple,
-                    ),
-                    SizedBox(width: 12),
-                    Expanded(
-                      child: Text(
-                        'Crie sua loja no Feira + e venda para clientes '
-                        'de Feira de Santana e região.',
-                        style: TextStyle(fontSize: 15),
+              TextFormField(
+                controller: _nameController,
+                textCapitalization: TextCapitalization.words,
+                decoration: const InputDecoration(
+                  labelText: 'Nome da loja',
+                  prefixIcon: Icon(Icons.storefront_outlined),
+                ),
+                validator: (s) => v.minLength(s, 2, 'Nome da loja'),
+              ),
+              const SizedBox(height: 12),
+              DropdownButtonFormField<String>(
+                initialValue: _segment,
+                isExpanded: true,
+                decoration: const InputDecoration(
+                  labelText: 'Segmento',
+                  prefixIcon: Icon(Icons.category_outlined),
+                ),
+                items: _segments
+                    .map((s) => DropdownMenuItem(value: s, child: Text(s)))
+                    .toList(),
+                onChanged: (s) => setState(() => _segment = s),
+                validator: (s) => s == null ? 'Escolha um segmento' : null,
+              ),
+              const SizedBox(height: 12),
+              TextFormField(
+                controller: _addressController,
+                textCapitalization: TextCapitalization.sentences,
+                decoration: const InputDecoration(
+                  labelText: 'Endereço',
+                  hintText: 'Rua, número – bairro',
+                  prefixIcon: Icon(Icons.location_on_outlined),
+                ),
+                validator: (s) => v.required(s, 'Endereço'),
+              ),
+              const SizedBox(height: 12),
+              TextFormField(
+                controller: _sloganController,
+                textCapitalization: TextCapitalization.sentences,
+                maxLength: 60,
+                decoration: const InputDecoration(
+                  labelText: 'Slogan',
+                  hintText: 'Ex.: Os melhores preços do centro',
+                  prefixIcon: Icon(Icons.chat_bubble_outline),
+                ),
+                validator: (s) => v.required(s, 'Slogan'),
+              ),
+              const SizedBox(height: 8),
+              TextFormField(
+                controller: _phoneController,
+                keyboardType: TextInputType.phone,
+                decoration: const InputDecoration(
+                  labelText: 'Telefone / WhatsApp',
+                  hintText: '(75) 99999-9999',
+                  prefixIcon: Icon(Icons.phone_outlined),
+                ),
+                validator: v.phone,
+              ),
+              const SizedBox(height: 20),
+              ImagePickerField(
+                label: 'Foto da fachada (opcional)',
+                file: _image,
+                existingUrl: _removeExistingImage ? null : widget.store?.imageUrl,
+                enabled: !_saving,
+                onChanged: (f) => setState(() {
+                  _image = f;
+                  if (f != null) _removeExistingImage = false;
+                }),
+                onRemoveExisting: () =>
+                    setState(() => _removeExistingImage = true),
+              ),
+              const SizedBox(height: 16),
+              const Text('Cor da loja',
+                  style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
+              const SizedBox(height: 10),
+              Wrap(
+                spacing: 12,
+                runSpacing: 12,
+                children: [
+                  for (final color in [
+                    ...brandColors,
+                    if (!brandColors.any(
+                        (c) => c.toARGB32() == _color.toARGB32()))
+                      _color,
+                  ])
+                    Semantics(
+                      button: true,
+                      label: 'Escolher cor',
+                      child: GestureDetector(
+                        onTap: () => setState(() => _color = color),
+                        child: Container(
+                          width: 40,
+                          height: 40,
+                          decoration: BoxDecoration(
+                            color: color,
+                            shape: BoxShape.circle,
+                            border: Border.all(
+                              color: color.toARGB32() == _color.toARGB32()
+                                  ? scheme.onSurface
+                                  : Colors.transparent,
+                              width: 3,
+                            ),
+                          ),
+                          child: color.toARGB32() == _color.toARGB32()
+                              ? const Icon(Icons.check, color: Colors.white)
+                              : null,
+                        ),
                       ),
                     ),
-                  ],
-                ),
+                ],
               ),
               const SizedBox(height: 24),
             ],
-
-            // Cadastro do vendedor
-            const _FormSectionTitle(
-              title: 'Seus dados',
-              subtitle: 'Usados para entrarmos em contato com você',
-            ),
-            TextFormField(
-              controller: _sellerNameController,
-              textCapitalization: TextCapitalization.words,
-              decoration: _inputDecoration(
-                'Nome completo',
-                Icons.person_outline,
-              ),
-              validator: _required,
-            ),
-            const SizedBox(height: 12),
-            TextFormField(
-              controller: _emailController,
-              keyboardType: TextInputType.emailAddress,
-              decoration: _inputDecoration('E-mail', Icons.email_outlined),
-              validator: _validateEmail,
-            ),
-            const SizedBox(height: 12),
-            TextFormField(
-              controller: _phoneController,
-              keyboardType: TextInputType.phone,
-              decoration: _inputDecoration(
-                'Telefone / WhatsApp',
-                Icons.phone_outlined,
-                hint: '(75) 99999-9999',
-              ),
-              validator: _validatePhone,
-            ),
-
-            const SizedBox(height: 28),
-
-            // Dados da loja
-            const _FormSectionTitle(
-              title: 'Sua loja',
-              subtitle: 'Como a loja vai aparecer para os clientes',
-            ),
-            TextFormField(
-              controller: _storeNameController,
-              textCapitalization: TextCapitalization.words,
-              decoration: _inputDecoration(
-                'Nome da loja',
-                Icons.storefront_outlined,
-              ),
-              validator: _required,
-            ),
-            const SizedBox(height: 12),
-            DropdownButtonFormField<String>(
-              initialValue: _segment,
-              decoration: _inputDecoration('Segmento', Icons.category_outlined),
-              items: segments.map((segment) {
-                return DropdownMenuItem(value: segment, child: Text(segment));
-              }).toList(),
-              onChanged: (value) {
-                setState(() {
-                  _segment = value;
-                });
-              },
-              validator: (value) {
-                return value == null ? 'Escolha um segmento' : null;
-              },
-            ),
-            const SizedBox(height: 12),
-            TextFormField(
-              controller: _addressController,
-              textCapitalization: TextCapitalization.sentences,
-              decoration: _inputDecoration(
-                'Endereço',
-                Icons.location_on_outlined,
-                hint: 'Rua, número – bairro',
-              ),
-              validator: _required,
-            ),
-            const SizedBox(height: 12),
-            TextFormField(
-              controller: _sloganController,
-              textCapitalization: TextCapitalization.sentences,
-              maxLength: 60,
-              decoration: _inputDecoration(
-                'Frase de apresentação',
-                Icons.chat_bubble_outline,
-                hint: 'Ex.: Os melhores preços do centro',
-              ),
-              validator: _required,
-            ),
-            const SizedBox(height: 4),
-            TextFormField(
-              controller: _imageUrlController,
-              keyboardType: TextInputType.url,
-              decoration: _inputDecoration(
-                'Link da foto da loja (opcional)',
-                Icons.image_outlined,
-                hint: 'https://...',
-              ),
-              validator: _validateImageUrl,
-            ),
-
-            // Prévia da foto
-            if (imageUrl.startsWith('http')) ...[
-              const SizedBox(height: 12),
-              ClipRRect(
-                borderRadius: BorderRadius.circular(14),
-                child: SizedBox(
-                  height: 160,
-                  child: Image.network(
-                    imageUrl,
-                    fit: BoxFit.cover,
-                    errorBuilder: (context, error, stackTrace) {
-                      return Container(
-                        color: Colors.grey.shade100,
-                        alignment: Alignment.center,
-                        child: const Text(
-                          'Não foi possível carregar a foto',
-                          style: TextStyle(color: Colors.grey),
-                        ),
-                      );
-                    },
-                  ),
-                ),
-              ),
-            ],
-
-            const SizedBox(height: 20),
-
-            // Cor da marca
-            const Text(
-              'Cor da loja',
-              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
-            ),
-            const SizedBox(height: 10),
-            Wrap(
-              spacing: 12,
-              runSpacing: 12,
-              children: brandColors.map((color) {
-                final isSelected = color.toARGB32() == _color.toARGB32();
-
-                return GestureDetector(
-                  onTap: () {
-                    setState(() {
-                      _color = color;
-                    });
-                  },
-                  child: Container(
-                    width: 40,
-                    height: 40,
-                    decoration: BoxDecoration(
-                      color: color,
-                      shape: BoxShape.circle,
-                      border: Border.all(
-                        color: isSelected ? Colors.orange : Colors.transparent,
-                        width: 3,
-                      ),
-                    ),
-                    child: isSelected
-                        ? const Icon(Icons.check, color: Colors.white)
-                        : null,
-                  ),
-                );
-              }).toList(),
-            ),
-
-            const SizedBox(height: 20),
-
-            if (!isEditing)
-              CheckboxListTile(
-                value: _acceptedTerms,
-                contentPadding: EdgeInsets.zero,
-                controlAffinity: ListTileControlAffinity.leading,
-                activeColor: Colors.deepPurple,
-                title: const Text(
-                  'Li e aceito os termos de uso para vendedores do Feira +',
-                  style: TextStyle(fontSize: 14),
-                ),
-                onChanged: (value) {
-                  setState(() {
-                    _acceptedTerms = value ?? false;
-                  });
-                },
-              ),
-          ],
+          ),
         ),
       ),
-
-      // Botão de salvar
       bottomNavigationBar: SafeArea(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-          child: ElevatedButton.icon(
-            onPressed: _submit,
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.orange,
-              foregroundColor: Colors.white,
-              padding: const EdgeInsets.symmetric(vertical: 14),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
-              ),
-            ),
-            icon: Icon(isEditing ? Icons.save_outlined : Icons.add_business),
-            label: Text(
-              isEditing ? 'Salvar alterações' : 'Criar minha loja',
-              style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
-            ),
+          child: FilledButton.icon(
+            onPressed: _saving ? null : _submit,
+            icon: _saving
+                ? const SizedBox(
+                    width: 18,
+                    height: 18,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                : Icon(_isEditing ? Icons.save_outlined : Icons.add_business),
+            label: Text(_saving
+                ? 'Salvando...'
+                : (_isEditing ? 'Salvar alterações' : 'Criar loja')),
           ),
         ),
-      ),
-    );
-  }
-}
-
-class _FormSectionTitle extends StatelessWidget {
-  final String title;
-  final String subtitle;
-
-  const _FormSectionTitle({required this.title, required this.subtitle});
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 14),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            title,
-            style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
-          ),
-          const SizedBox(height: 2),
-          Text(
-            subtitle,
-            style: TextStyle(fontSize: 14, color: Colors.grey.shade600),
-          ),
-        ],
       ),
     );
   }

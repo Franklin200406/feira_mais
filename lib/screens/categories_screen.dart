@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../widgets/category_carousel.dart';
 import 'cart_screen.dart';
-import 'home_screen.dart';
 import 'more_screen.dart';
+import 'search_screen.dart';
 
 class CategoriesScreen extends StatelessWidget {
   const CategoriesScreen({super.key});
@@ -21,13 +21,15 @@ class CategoriesScreen extends StatelessWidget {
     'Acessórios': Icons.watch_outlined,
   };
 
-  // Volta para a Home já filtrando pela categoria escolhida
+  // Abre a busca já filtrada pela categoria escolhida
   void _openCategory(BuildContext context, String category) {
-    Navigator.of(context).pushAndRemoveUntil(
+    Navigator.push(
+      context,
       MaterialPageRoute(
-        builder: (context) => HomeScreen(initialCategory: category),
+        builder: (context) => SearchScreen(
+          initialCategory: category == 'Tudo' ? null : category,
+        ),
       ),
-      (route) => false,
     );
   }
 

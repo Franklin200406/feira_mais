@@ -1,10 +1,18 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+
+import '../providers/product_provider.dart';
+import '../providers/store_provider.dart';
 
 class NotificationsScreen extends StatelessWidget {
   const NotificationsScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final offers =
+        context.watch<ProductProvider>().all.where((p) => p.isOnSale).length;
+    final storeCount = context.watch<StoreProvider>().all.length;
+
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: AppBar(
@@ -20,22 +28,28 @@ class NotificationsScreen extends StatelessWidget {
       ),
       body: ListView(
         padding: const EdgeInsets.all(16),
-        children: const [
+        children: [
           _NotificationItem(
             icon: Icons.local_offer_outlined,
             title: 'Novas ofertas disponíveis',
-            description:
-                'Confira as ofertas disponíveis nas lojas próximas a você.',
+            description: offers == 0
+                ? 'Nenhuma oferta no momento. Volte em breve!'
+                : (offers == 1
+                    ? 'Há 1 produto em oferta nas lojas do Feira +.'
+                    : 'Há $offers produtos em oferta nas lojas do Feira +.'),
           ),
-          SizedBox(height: 12),
+          const SizedBox(height: 12),
           _NotificationItem(
             icon: Icons.storefront_outlined,
-            title: 'Novas lojas no Feira +',
-            description:
-                'Novos estabelecimentos foram adicionados à plataforma.',
+            title: 'Lojas no Feira +',
+            description: storeCount == 0
+                ? 'Ainda não há lojas cadastradas.'
+                : (storeCount == 1
+                    ? 'Há 1 loja cadastrada na plataforma.'
+                    : 'Há $storeCount lojas cadastradas na plataforma.'),
           ),
-          SizedBox(height: 12),
-          _NotificationItem(
+          const SizedBox(height: 12),
+          const _NotificationItem(
             icon: Icons.shopping_bag_outlined,
             title: 'Acompanhe seus pedidos',
             description:

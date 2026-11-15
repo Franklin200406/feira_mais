@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../models/product.dart';
 import '../screens/product_screen.dart';
+import '../utils/formatters.dart';
 import 'product_image.dart';
 
 class ProductCard extends StatelessWidget {
@@ -50,7 +51,7 @@ class ProductCard extends StatelessWidget {
               // Preço original (só para produtos em promoção)
               if (product.isOnSale) ...[
                 Text(
-                  product.originalPrice!,
+                  formatPrice(product.originalPrice!),
                   style: const TextStyle(
                     fontSize: 12,
                     color: Colors.grey,
@@ -62,7 +63,7 @@ class ProductCard extends StatelessWidget {
 
               // Preço de venda
               Text(
-                product.price,
+                formatPrice(product.price),
                 style: const TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.bold,

@@ -1,12 +1,146 @@
-import '../models/product.dart';
+import 'package:flutter/material.dart';
 
-const List<Product> products = [
-  Product(
+// Dados de exemplo (lojas e produtos) usados por SeedService.
+// Convertidos dos dados estáticos originais do pré-projeto.
+
+class SeedStore {
+  final String id;
+  final String name;
+  final String segment;
+  final String address;
+  final String slogan;
+  final String imageUrl;
+  final Color color;
+  final int? salesRank;
+  final String? quarterlyOrders;
+
+  const SeedStore({
+    required this.id,
+    required this.name,
+    required this.segment,
+    required this.address,
+    required this.slogan,
+    required this.imageUrl,
+    required this.color,
+    this.salesRank,
+    this.quarterlyOrders,
+  });
+}
+
+class SeedProduct {
+  final String category;
+  final String name;
+  final String storeId;
+  final double price;
+  final double? originalPrice;
+  final String description;
+  final String imageUrl;
+  final List<String> descriptionImages;
+
+  const SeedProduct({
+    required this.category,
+    required this.name,
+    required this.storeId,
+    required this.price,
+    this.originalPrice,
+    required this.description,
+    required this.imageUrl,
+    this.descriptionImages = const [],
+  });
+}
+
+const List<SeedStore> seedStores = [
+  SeedStore(
+    id: 'mersan',
+    name: 'Mersan',
+    segment: 'Calçados, moda e celulares',
+    address: 'Boulevard Shopping – Av. João Durval Carneiro, 3665',
+    slogan: 'Tênis, roupas e celulares das marcas que você ama',
+    imageUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f4/Boulevard_Feira_de_Santana.JPG/1280px-Boulevard_Feira_de_Santana.JPG',
+    color: Color(0xFFE65100),
+    salesRank: 1,
+    quarterlyOrders: '12,8 mil',
+  ),
+  SeedStore(
+    id: 'riachuelo',
+    name: 'Riachuelo',
+    segment: 'Moda e casa',
+    address: 'Boulevard Shopping – Av. João Durval Carneiro, 3665',
+    slogan: 'Moda para toda a família e decoração para a sua casa',
+    imageUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e4/Lojas_Riachuelo_Bras%C3%ADlia.JPG/1280px-Lojas_Riachuelo_Bras%C3%ADlia.JPG',
+    color: Color(0xFF1D1D1B),
+    salesRank: 2,
+    quarterlyOrders: '10,4 mil',
+  ),
+  SeedStore(
+    id: 'cea',
+    name: 'C&A',
+    segment: 'Moda e acessórios',
+    address: 'Boulevard Shopping – Av. João Durval Carneiro, 3665',
+    slogan: 'Looks e acessórios para todos os estilos',
+    imageUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/4/44/Loja_C%26A_Uberaba.jpg/1280px-Loja_C%26A_Uberaba.jpg',
+    color: Color(0xFF0033A0),
+    salesRank: 3,
+    quarterlyOrders: '9,7 mil',
+  ),
+  SeedStore(
+    id: 'magalu',
+    name: 'Magalu',
+    segment: 'Eletrônicos, informática e casa',
+    address: 'Boulevard Shopping – Av. João Durval Carneiro, 3665',
+    slogan: 'Tecnologia e eletrodomésticos com entrega rápida',
+    imageUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9d/Magazine_Luiza_Avare_REFON.jpg/1280px-Magazine_Luiza_Avare_REFON.jpg',
+    color: Color(0xFF0086FF),
+    salesRank: 4,
+    quarterlyOrders: '8,9 mil',
+  ),
+  SeedStore(
+    id: 'renner',
+    name: 'Renner',
+    segment: 'Moda, bolsas e relógios',
+    address: 'Boulevard Shopping – Av. João Durval Carneiro, 3665',
+    slogan: 'Estilo e qualidade para o seu dia a dia',
+    imageUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cb/Renner_-_BarraShopping.jpg/1280px-Renner_-_BarraShopping.jpg',
+    color: Color(0xFFD71920),
+    salesRank: 5,
+    quarterlyOrders: '7,6 mil',
+  ),
+  SeedStore(
+    id: 'centauro',
+    name: 'Centauro',
+    segment: 'Artigos esportivos',
+    address: 'Boulevard Shopping – Av. João Durval Carneiro, 3665',
+    slogan: 'Tudo para o seu esporte',
+    imageUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b3/Loja-centauro-fachada-vitrine.jpg/1280px-Loja-centauro-fachada-vitrine.jpg',
+    color: Color(0xFFE30613),
+  ),
+  SeedStore(
+    id: 'boticario',
+    name: 'O Boticário',
+    segment: 'Perfumaria e beleza',
+    address: 'Boulevard Shopping – Av. João Durval Carneiro, 3665',
+    slogan: 'Perfumes, maquiagem e cuidados para você',
+    imageUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4e/Shopping_Boulevard_Feira_04.jpg/1280px-Shopping_Boulevard_Feira_04.jpg',
+    color: Color(0xFF00573F),
+  ),
+  SeedStore(
+    id: 'atakarejo',
+    name: 'Atakarejo',
+    segment: 'Supermercado',
+    address: 'Av. Ayrton Senna – Mangabeira',
+    slogan: 'Preço baixo e produtos fresquinhos todo dia',
+    imageUrl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/2/24/Outdoor_market_fruit_and_vegetable_stall_Market_Place_Romford_London_01.jpg/1280px-Outdoor_market_fruit_and_vegetable_stall_Market_Place_Romford_London_01.jpg',
+    color: Color(0xFFD32F2F),
+  ),
+];
+
+const List<SeedProduct> seedProducts = [
+  SeedProduct(
     category: 'Eletrônicos',
     name: 'Fone de Ouvido Bluetooth',
     storeId: 'magalu',
-    originalPrice: 'R\$ 119,90',
-    price: 'R\$ 89,90',
+    originalPrice: 119.90,
+    price: 89.90,
     description: 'Fone sem fio com estojo de carregamento, conexão rápida e som nítido para o dia a dia.',
     imageUrl: 'https://cdn.dummyjson.com/product-images/mobile-accessories/apple-airpods/thumbnail.webp',
     descriptionImages: [
@@ -15,12 +149,12 @@ const List<Product> products = [
       'https://cdn.dummyjson.com/product-images/mobile-accessories/apple-airpods/3.webp',
     ],
   ),
-  Product(
+  SeedProduct(
     category: 'Eletrônicos',
     name: 'Smartwatch Digital',
     storeId: 'magalu',
-    originalPrice: 'R\$ 249,90',
-    price: 'R\$ 199,90',
+    originalPrice: 249.90,
+    price: 199.90,
     description: 'Relógio inteligente com monitor de atividades, notificações do celular e pulseira confortável.',
     imageUrl: 'https://cdn.dummyjson.com/product-images/mobile-accessories/apple-watch-series-4-gold/thumbnail.webp',
     descriptionImages: [
@@ -29,12 +163,12 @@ const List<Product> products = [
       'https://cdn.dummyjson.com/product-images/mobile-accessories/apple-watch-series-4-gold/3.webp',
     ],
   ),
-  Product(
+  SeedProduct(
     category: 'Eletrônicos',
     name: 'Caixa de Som Bluetooth',
     storeId: 'magalu',
-    originalPrice: 'R\$ 199,90',
-    price: 'R\$ 159,90',
+    originalPrice: 199.90,
+    price: 159.90,
     description: 'Caixa de som inteligente com assistente de voz e áudio de 360° para toda a casa.',
     imageUrl: 'https://cdn.dummyjson.com/product-images/mobile-accessories/amazon-echo-plus/thumbnail.webp',
     descriptionImages: [
@@ -42,12 +176,12 @@ const List<Product> products = [
       'https://cdn.dummyjson.com/product-images/mobile-accessories/amazon-echo-plus/2.webp',
     ],
   ),
-  Product(
+  SeedProduct(
     category: 'Eletrônicos',
     name: 'Bateria Portátil Magnética',
     storeId: 'magalu',
-    originalPrice: 'R\$ 299,90',
-    price: 'R\$ 249,90',
+    originalPrice: 299.90,
+    price: 249.90,
     description: 'Carregador portátil magnético que encaixa atrás do celular e garante carga extra onde você estiver.',
     imageUrl: 'https://cdn.dummyjson.com/product-images/mobile-accessories/apple-magsafe-battery-pack/thumbnail.webp',
     descriptionImages: [
@@ -55,12 +189,12 @@ const List<Product> products = [
       'https://cdn.dummyjson.com/product-images/mobile-accessories/apple-magsafe-battery-pack/2.webp',
     ],
   ),
-  Product(
+  SeedProduct(
     category: 'Eletrônicos',
     name: 'Bastão Monopé para Celular',
     storeId: 'magalu',
-    originalPrice: 'R\$ 49,90',
-    price: 'R\$ 34,90',
+    originalPrice: 49.90,
+    price: 34.90,
     description: 'Monopé leve e ajustável para fotos e vídeos mais estáveis.',
     imageUrl: 'https://cdn.dummyjson.com/product-images/mobile-accessories/monopod/thumbnail.webp',
     descriptionImages: [
@@ -68,12 +202,12 @@ const List<Product> products = [
       'https://cdn.dummyjson.com/product-images/mobile-accessories/monopod/2.webp',
     ],
   ),
-  Product(
+  SeedProduct(
     category: 'Moda',
     name: 'Tênis Esportivo',
     storeId: 'mersan',
-    originalPrice: 'R\$ 199,90',
-    price: 'R\$ 149,90',
+    originalPrice: 199.90,
+    price: 149.90,
     description: 'Tênis casual com solado macio e design moderno, ideal para o uso diário.',
     imageUrl: 'https://cdn.dummyjson.com/product-images/mens-shoes/puma-future-rider-trainers/thumbnail.webp',
     descriptionImages: [
@@ -83,12 +217,12 @@ const List<Product> products = [
       'https://cdn.dummyjson.com/product-images/mens-shoes/puma-future-rider-trainers/4.webp',
     ],
   ),
-  Product(
+  SeedProduct(
     category: 'Moda',
     name: 'Tênis Cano Alto Vermelho e Preto',
     storeId: 'mersan',
-    originalPrice: 'R\$ 899,90',
-    price: 'R\$ 699,90',
+    originalPrice: 899.90,
+    price: 699.90,
     description:
         'Tênis cano alto clássico em couro, nas cores vermelho e preto.',
     imageUrl: 'https://cdn.dummyjson.com/product-images/mens-shoes/nike-air-jordan-1-red-and-black/thumbnail.webp',
@@ -99,12 +233,12 @@ const List<Product> products = [
       'https://cdn.dummyjson.com/product-images/mens-shoes/nike-air-jordan-1-red-and-black/4.webp',
     ],
   ),
-  Product(
+  SeedProduct(
     category: 'Moda',
     name: 'Camisa Xadrez Masculina',
     storeId: 'riachuelo',
-    originalPrice: 'R\$ 119,90',
-    price: 'R\$ 89,90',
+    originalPrice: 119.90,
+    price: 89.90,
     description: 'Camisa de manga longa em tecido xadrez, confortável e fácil de combinar.',
     imageUrl: 'https://cdn.dummyjson.com/product-images/mens-shirts/man-plaid-shirt/thumbnail.webp',
     descriptionImages: [
@@ -114,12 +248,12 @@ const List<Product> products = [
       'https://cdn.dummyjson.com/product-images/mens-shirts/man-plaid-shirt/4.webp',
     ],
   ),
-  Product(
+  SeedProduct(
     category: 'Moda',
     name: 'Camiseta Gamer Masculina',
     storeId: 'riachuelo',
-    originalPrice: 'R\$ 79,90',
-    price: 'R\$ 59,90',
+    originalPrice: 79.90,
+    price: 59.90,
     description:
         'Camiseta de algodão com estampa gamer e caimento confortável.',
     imageUrl: 'https://cdn.dummyjson.com/product-images/mens-shirts/gigabyte-aorus-men-tshirt/thumbnail.webp',
@@ -130,12 +264,12 @@ const List<Product> products = [
       'https://cdn.dummyjson.com/product-images/mens-shirts/gigabyte-aorus-men-tshirt/4.webp',
     ],
   ),
-  Product(
+  SeedProduct(
     category: 'Moda',
     name: 'Vestido Estampado',
     storeId: 'cea',
-    originalPrice: 'R\$ 199,90',
-    price: 'R\$ 149,90',
+    originalPrice: 199.90,
+    price: 149.90,
     description: 'Vestido leve e estampado, perfeito para dias quentes.',
     imageUrl: 'https://cdn.dummyjson.com/product-images/womens-dresses/dress-pea/thumbnail.webp',
     descriptionImages: [
@@ -145,12 +279,12 @@ const List<Product> products = [
       'https://cdn.dummyjson.com/product-images/womens-dresses/dress-pea/4.webp',
     ],
   ),
-  Product(
+  SeedProduct(
     category: 'Moda',
     name: 'Vestido Cinza',
     storeId: 'cea',
-    originalPrice: 'R\$ 129,90',
-    price: 'R\$ 99,90',
+    originalPrice: 129.90,
+    price: 99.90,
     description:
         'Vestido cinza de corte elegante para ocasiões casuais ou especiais.',
     imageUrl: 'https://cdn.dummyjson.com/product-images/tops/gray-dress/thumbnail.webp',
@@ -161,12 +295,12 @@ const List<Product> products = [
       'https://cdn.dummyjson.com/product-images/tops/gray-dress/4.webp',
     ],
   ),
-  Product(
+  SeedProduct(
     category: 'Moda',
     name: 'Sapato de Salto Feminino',
     storeId: 'mersan',
-    originalPrice: 'R\$ 349,90',
-    price: 'R\$ 279,90',
+    originalPrice: 349.90,
+    price: 279.90,
     description:
         'Sapato de salto com acabamento sofisticado e palmilha confortável.',
     imageUrl: 'https://cdn.dummyjson.com/product-images/womens-shoes/calvin-klein-heel-shoes/thumbnail.webp',
@@ -177,12 +311,12 @@ const List<Product> products = [
       'https://cdn.dummyjson.com/product-images/womens-shoes/calvin-klein-heel-shoes/4.webp',
     ],
   ),
-  Product(
+  SeedProduct(
     category: 'Celulares',
     name: 'Smartphone',
     storeId: 'mersan',
-    originalPrice: 'R\$ 1.499,90',
-    price: 'R\$ 1.299,90',
+    originalPrice: 1499.90,
+    price: 1299.90,
     description: 'Smartphone com tela ampla, câmera de alta resolução e bateria de longa duração.',
     imageUrl: 'https://cdn.dummyjson.com/product-images/smartphones/samsung-galaxy-s10/thumbnail.webp',
     descriptionImages: [
@@ -191,12 +325,12 @@ const List<Product> products = [
       'https://cdn.dummyjson.com/product-images/smartphones/samsung-galaxy-s10/3.webp',
     ],
   ),
-  Product(
+  SeedProduct(
     category: 'Celulares',
     name: 'iPhone 13 Pro',
     storeId: 'mersan',
-    originalPrice: 'R\$ 5.799,90',
-    price: 'R\$ 4.999,90',
+    originalPrice: 5799.90,
+    price: 4999.90,
     description: 'iPhone com sistema de câmera tripla, tela Super Retina e desempenho de ponta.',
     imageUrl: 'https://cdn.dummyjson.com/product-images/smartphones/iphone-13-pro/thumbnail.webp',
     descriptionImages: [
@@ -205,12 +339,12 @@ const List<Product> products = [
       'https://cdn.dummyjson.com/product-images/smartphones/iphone-13-pro/3.webp',
     ],
   ),
-  Product(
+  SeedProduct(
     category: 'Celulares',
     name: 'Realme X',
     storeId: 'mersan',
-    originalPrice: 'R\$ 1.299,90',
-    price: 'R\$ 1.099,90',
+    originalPrice: 1299.90,
+    price: 1099.90,
     description: 'Celular com câmera frontal retrátil e tela sem entalhe.',
     imageUrl: 'https://cdn.dummyjson.com/product-images/smartphones/realme-x/thumbnail.webp',
     descriptionImages: [
@@ -219,12 +353,12 @@ const List<Product> products = [
       'https://cdn.dummyjson.com/product-images/smartphones/realme-x/3.webp',
     ],
   ),
-  Product(
+  SeedProduct(
     category: 'Celulares',
     name: 'Oppo K1',
     storeId: 'mersan',
-    originalPrice: 'R\$ 1.199,90',
-    price: 'R\$ 999,90',
+    originalPrice: 1199.90,
+    price: 999.90,
     description:
         'Celular com leitor de digital na tela e acabamento em gradiente.',
     imageUrl: 'https://cdn.dummyjson.com/product-images/smartphones/oppo-k1/thumbnail.webp',
@@ -235,12 +369,12 @@ const List<Product> products = [
       'https://cdn.dummyjson.com/product-images/smartphones/oppo-k1/4.webp',
     ],
   ),
-  Product(
+  SeedProduct(
     category: 'Celulares',
     name: 'Vivo X21',
     storeId: 'mersan',
-    originalPrice: 'R\$ 1.699,90',
-    price: 'R\$ 1.399,90',
+    originalPrice: 1699.90,
+    price: 1399.90,
     description: 'Celular com tela grande, câmera dupla e design fino.',
     imageUrl: 'https://cdn.dummyjson.com/product-images/smartphones/vivo-x21/thumbnail.webp',
     descriptionImages: [
@@ -249,12 +383,12 @@ const List<Product> products = [
       'https://cdn.dummyjson.com/product-images/smartphones/vivo-x21/3.webp',
     ],
   ),
-  Product(
+  SeedProduct(
     category: 'Casa',
     name: 'Liquidificador',
     storeId: 'magalu',
-    originalPrice: 'R\$ 169,90',
-    price: 'R\$ 129,90',
+    originalPrice: 169.90,
+    price: 129.90,
     description:
         'Liquidificador potente com copo resistente e várias velocidades.',
     imageUrl: 'https://cdn.dummyjson.com/product-images/kitchen-accessories/boxed-blender/thumbnail.webp',
@@ -265,12 +399,12 @@ const List<Product> products = [
       'https://cdn.dummyjson.com/product-images/kitchen-accessories/boxed-blender/4.webp',
     ],
   ),
-  Product(
+  SeedProduct(
     category: 'Casa',
     name: 'Micro-ondas',
     storeId: 'magalu',
-    originalPrice: 'R\$ 599,90',
-    price: 'R\$ 499,90',
+    originalPrice: 599.90,
+    price: 499.90,
     description: 'Micro-ondas com funções automáticas e painel fácil de usar.',
     imageUrl: 'https://cdn.dummyjson.com/product-images/kitchen-accessories/microwave-oven/thumbnail.webp',
     descriptionImages: [
@@ -280,12 +414,12 @@ const List<Product> products = [
       'https://cdn.dummyjson.com/product-images/kitchen-accessories/microwave-oven/4.webp',
     ],
   ),
-  Product(
+  SeedProduct(
     category: 'Casa',
     name: 'Fogão Elétrico',
     storeId: 'magalu',
-    originalPrice: 'R\$ 379,90',
-    price: 'R\$ 299,90',
+    originalPrice: 379.90,
+    price: 299.90,
     description: 'Fogão elétrico compacto, ideal para cozinhas pequenas.',
     imageUrl: 'https://cdn.dummyjson.com/product-images/kitchen-accessories/electric-stove/thumbnail.webp',
     descriptionImages: [
@@ -295,12 +429,12 @@ const List<Product> products = [
       'https://cdn.dummyjson.com/product-images/kitchen-accessories/electric-stove/4.webp',
     ],
   ),
-  Product(
+  SeedProduct(
     category: 'Casa',
     name: 'Sofá Estofado',
     storeId: 'magalu',
-    originalPrice: 'R\$ 4.799,90',
-    price: 'R\$ 3.999,90',
+    originalPrice: 4799.90,
+    price: 3999.90,
     description: 'Sofá amplo e macio, com estofado de alta qualidade para a sala de estar.',
     imageUrl: 'https://cdn.dummyjson.com/product-images/furniture/annibale-colombo-sofa/thumbnail.webp',
     descriptionImages: [
@@ -309,12 +443,12 @@ const List<Product> products = [
       'https://cdn.dummyjson.com/product-images/furniture/annibale-colombo-sofa/3.webp',
     ],
   ),
-  Product(
+  SeedProduct(
     category: 'Casa',
     name: 'Mesa de Cabeceira',
     storeId: 'magalu',
-    originalPrice: 'R\$ 849,90',
-    price: 'R\$ 699,90',
+    originalPrice: 849.90,
+    price: 699.90,
     description: 'Mesa de cabeceira em madeira com gaveta para o quarto.',
     imageUrl: 'https://cdn.dummyjson.com/product-images/furniture/bedside-table-african-cherry/thumbnail.webp',
     descriptionImages: [
@@ -323,12 +457,12 @@ const List<Product> products = [
       'https://cdn.dummyjson.com/product-images/furniture/bedside-table-african-cherry/3.webp',
     ],
   ),
-  Product(
+  SeedProduct(
     category: 'Casa',
     name: 'Vaso de Planta',
     storeId: 'riachuelo',
-    originalPrice: 'R\$ 54,90',
-    price: 'R\$ 39,90',
+    originalPrice: 54.90,
+    price: 39.90,
     description:
         'Vaso decorativo para plantas, perfeito para ambientes internos.',
     imageUrl: 'https://cdn.dummyjson.com/product-images/home-decoration/plant-pot/thumbnail.webp',
@@ -339,12 +473,12 @@ const List<Product> products = [
       'https://cdn.dummyjson.com/product-images/home-decoration/plant-pot/4.webp',
     ],
   ),
-  Product(
+  SeedProduct(
     category: 'Casa',
     name: 'Planta Decorativa',
     storeId: 'riachuelo',
-    originalPrice: 'R\$ 99,90',
-    price: 'R\$ 79,90',
+    originalPrice: 99.90,
+    price: 79.90,
     description:
         'Planta artificial decorativa que dá vida a qualquer ambiente.',
     imageUrl: 'https://cdn.dummyjson.com/product-images/home-decoration/house-showpiece-plant/thumbnail.webp',
@@ -354,12 +488,12 @@ const List<Product> products = [
       'https://cdn.dummyjson.com/product-images/home-decoration/house-showpiece-plant/3.webp',
     ],
   ),
-  Product(
+  SeedProduct(
     category: 'Beleza',
     name: 'Perfume CK One',
     storeId: 'boticario',
-    originalPrice: 'R\$ 369,90',
-    price: 'R\$ 299,90',
+    originalPrice: 369.90,
+    price: 299.90,
     description: 'Fragrância unissex fresca e marcante para o dia a dia.',
     imageUrl: 'https://cdn.dummyjson.com/product-images/fragrances/calvin-klein-ck-one/thumbnail.webp',
     descriptionImages: [
@@ -368,12 +502,12 @@ const List<Product> products = [
       'https://cdn.dummyjson.com/product-images/fragrances/calvin-klein-ck-one/3.webp',
     ],
   ),
-  Product(
+  SeedProduct(
     category: 'Beleza',
     name: 'Perfume Gucci Bloom',
     storeId: 'boticario',
-    originalPrice: 'R\$ 649,90',
-    price: 'R\$ 549,90',
+    originalPrice: 649.90,
+    price: 549.90,
     description: 'Perfume feminino com notas florais delicadas.',
     imageUrl: 'https://cdn.dummyjson.com/product-images/fragrances/gucci-bloom-eau-de/thumbnail.webp',
     descriptionImages: [
@@ -382,12 +516,12 @@ const List<Product> products = [
       'https://cdn.dummyjson.com/product-images/fragrances/gucci-bloom-eau-de/3.webp',
     ],
   ),
-  Product(
+  SeedProduct(
     category: 'Beleza',
     name: 'Perfume Chanel Coco Noir',
     storeId: 'boticario',
-    originalPrice: 'R\$ 1.049,90',
-    price: 'R\$ 899,90',
+    originalPrice: 1049.90,
+    price: 899.90,
     description: 'Fragrância sofisticada e intensa, ideal para a noite.',
     imageUrl: 'https://cdn.dummyjson.com/product-images/fragrances/chanel-coco-noir-eau-de/thumbnail.webp',
     descriptionImages: [
@@ -396,12 +530,12 @@ const List<Product> products = [
       'https://cdn.dummyjson.com/product-images/fragrances/chanel-coco-noir-eau-de/3.webp',
     ],
   ),
-  Product(
+  SeedProduct(
     category: 'Beleza',
     name: 'Sabonete Líquido Hidratante',
     storeId: 'boticario',
-    originalPrice: 'R\$ 49,90',
-    price: 'R\$ 39,90',
+    originalPrice: 49.90,
+    price: 39.90,
     description: 'Sabonete líquido com manteiga de karité que hidrata a pele.',
     imageUrl: 'https://cdn.dummyjson.com/product-images/skin-care/olay-ultra-moisture-shea-butter-body-wash/thumbnail.webp',
     descriptionImages: [
@@ -410,12 +544,12 @@ const List<Product> products = [
       'https://cdn.dummyjson.com/product-images/skin-care/olay-ultra-moisture-shea-butter-body-wash/3.webp',
     ],
   ),
-  Product(
+  SeedProduct(
     category: 'Beleza',
     name: 'Loção Hidratante Masculina',
     storeId: 'boticario',
-    originalPrice: 'R\$ 39,90',
-    price: 'R\$ 29,90',
+    originalPrice: 39.90,
+    price: 29.90,
     description: 'Loção leve para corpo e rosto, de rápida absorção.',
     imageUrl: 'https://cdn.dummyjson.com/product-images/skin-care/vaseline-men-body-and-face-lotion/thumbnail.webp',
     descriptionImages: [
@@ -424,12 +558,12 @@ const List<Product> products = [
       'https://cdn.dummyjson.com/product-images/skin-care/vaseline-men-body-and-face-lotion/3.webp',
     ],
   ),
-  Product(
+  SeedProduct(
     category: 'Esportes',
     name: 'Luva de Beisebol',
     storeId: 'centauro',
-    originalPrice: 'R\$ 149,90',
-    price: 'R\$ 119,90',
+    originalPrice: 149.90,
+    price: 119.90,
     description:
         'Luva de couro resistente para treinos e partidas de beisebol.',
     imageUrl: 'https://cdn.dummyjson.com/product-images/sports-accessories/baseball-glove/thumbnail.webp',
@@ -439,12 +573,12 @@ const List<Product> products = [
       'https://cdn.dummyjson.com/product-images/sports-accessories/baseball-glove/3.webp',
     ],
   ),
-  Product(
+  SeedProduct(
     category: 'Esportes',
     name: 'Capacete de Críquete',
     storeId: 'centauro',
-    originalPrice: 'R\$ 249,90',
-    price: 'R\$ 199,90',
+    originalPrice: 249.90,
+    price: 199.90,
     description: 'Capacete com grade de proteção e ajuste confortável.',
     imageUrl: 'https://cdn.dummyjson.com/product-images/sports-accessories/cricket-helmet/thumbnail.webp',
     descriptionImages: [
@@ -454,12 +588,12 @@ const List<Product> products = [
       'https://cdn.dummyjson.com/product-images/sports-accessories/cricket-helmet/4.webp',
     ],
   ),
-  Product(
+  SeedProduct(
     category: 'Esportes',
     name: 'Tênis de Corrida',
     storeId: 'centauro',
-    originalPrice: 'R\$ 559,90',
-    price: 'R\$ 459,90',
+    originalPrice: 559.90,
+    price: 459.90,
     description: 'Tênis leve com amortecimento para corridas e treinos.',
     imageUrl: 'https://cdn.dummyjson.com/product-images/mens-shoes/sports-sneakers-off-white-red/thumbnail.webp',
     descriptionImages: [
@@ -469,12 +603,12 @@ const List<Product> products = [
       'https://cdn.dummyjson.com/product-images/mens-shoes/sports-sneakers-off-white-red/4.webp',
     ],
   ),
-  Product(
+  SeedProduct(
     category: 'Esportes',
     name: 'Chuteira de Beisebol',
     storeId: 'centauro',
-    originalPrice: 'R\$ 399,90',
-    price: 'R\$ 329,90',
+    originalPrice: 399.90,
+    price: 329.90,
     description: 'Chuteira com travas para maior aderência em campo.',
     imageUrl: 'https://cdn.dummyjson.com/product-images/mens-shoes/nike-baseball-cleats/thumbnail.webp',
     descriptionImages: [
@@ -484,24 +618,24 @@ const List<Product> products = [
       'https://cdn.dummyjson.com/product-images/mens-shoes/nike-baseball-cleats/4.webp',
     ],
   ),
-  Product(
+  SeedProduct(
     category: 'Esportes',
     name: 'Bola de Vôlei',
     storeId: 'centauro',
-    originalPrice: 'R\$ 69,90',
-    price: 'R\$ 49,90',
+    originalPrice: 69.90,
+    price: 49.90,
     description: 'Bola de vôlei macia e resistente para quadra ou praia.',
     imageUrl: 'https://cdn.dummyjson.com/product-images/sports-accessories/volleyball/thumbnail.webp',
     descriptionImages: [
       'https://cdn.dummyjson.com/product-images/sports-accessories/volleyball/1.webp',
     ],
   ),
-  Product(
+  SeedProduct(
     category: 'Informática',
     name: 'MacBook Pro 14 polegadas',
     storeId: 'magalu',
-    originalPrice: 'R\$ 14.999,90',
-    price: 'R\$ 12.999,90',
+    originalPrice: 14999.90,
+    price: 12999.90,
     description: 'Notebook com tela Liquid Retina, alto desempenho e bateria para o dia todo.',
     imageUrl: 'https://cdn.dummyjson.com/product-images/laptops/apple-macbook-pro-14-inch-space-grey/thumbnail.webp',
     descriptionImages: [
@@ -510,12 +644,12 @@ const List<Product> products = [
       'https://cdn.dummyjson.com/product-images/laptops/apple-macbook-pro-14-inch-space-grey/3.webp',
     ],
   ),
-  Product(
+  SeedProduct(
     category: 'Informática',
     name: 'Notebook Dell XPS 13',
     storeId: 'magalu',
-    originalPrice: 'R\$ 9.999,90',
-    price: 'R\$ 8.499,90',
+    originalPrice: 9999.90,
+    price: 8499.90,
     description:
         'Notebook ultrafino com tela de bordas finas e processador rápido.',
     imageUrl: 'https://cdn.dummyjson.com/product-images/laptops/new-dell-xps-13-9300-laptop/thumbnail.webp',
@@ -525,12 +659,12 @@ const List<Product> products = [
       'https://cdn.dummyjson.com/product-images/laptops/new-dell-xps-13-9300-laptop/3.webp',
     ],
   ),
-  Product(
+  SeedProduct(
     category: 'Informática',
     name: 'Notebook Lenovo Yoga',
     storeId: 'magalu',
-    originalPrice: 'R\$ 6.999,90',
-    price: 'R\$ 5.999,90',
+    originalPrice: 6999.90,
+    price: 5999.90,
     description: 'Notebook 2 em 1 com tela sensível ao toque e dobradiça 360°.',
     imageUrl: 'https://cdn.dummyjson.com/product-images/laptops/lenovo-yoga-920/thumbnail.webp',
     descriptionImages: [
@@ -539,12 +673,12 @@ const List<Product> products = [
       'https://cdn.dummyjson.com/product-images/laptops/lenovo-yoga-920/3.webp',
     ],
   ),
-  Product(
+  SeedProduct(
     category: 'Informática',
     name: 'iPad Mini',
     storeId: 'magalu',
-    originalPrice: 'R\$ 4.599,90',
-    price: 'R\$ 3.999,90',
+    originalPrice: 4599.90,
+    price: 3999.90,
     description: 'Tablet compacto e potente, ótimo para leitura, estudos e entretenimento.',
     imageUrl: 'https://cdn.dummyjson.com/product-images/tablets/ipad-mini-2021-starlight/thumbnail.webp',
     descriptionImages: [
@@ -554,12 +688,12 @@ const List<Product> products = [
       'https://cdn.dummyjson.com/product-images/tablets/ipad-mini-2021-starlight/4.webp',
     ],
   ),
-  Product(
+  SeedProduct(
     category: 'Informática',
     name: 'Tablet Samsung Galaxy Tab S8+',
     storeId: 'magalu',
-    originalPrice: 'R\$ 5.299,90',
-    price: 'R\$ 4.499,90',
+    originalPrice: 5299.90,
+    price: 4499.90,
     description: 'Tablet com tela grande AMOLED e caneta inclusa.',
     imageUrl: 'https://cdn.dummyjson.com/product-images/tablets/samsung-galaxy-tab-s8-plus-grey/thumbnail.webp',
     descriptionImages: [
@@ -569,12 +703,12 @@ const List<Product> products = [
       'https://cdn.dummyjson.com/product-images/tablets/samsung-galaxy-tab-s8-plus-grey/4.webp',
     ],
   ),
-  Product(
+  SeedProduct(
     category: 'Acessórios',
     name: 'Mochila Escolar',
     storeId: 'renner',
-    originalPrice: 'R\$ 99,90',
-    price: 'R\$ 79,90',
+    originalPrice: 99.90,
+    price: 79.90,
     description: 'Mochila em couro sintético com compartimentos espaçosos.',
     imageUrl: 'https://cdn.dummyjson.com/product-images/womens-bags/white-faux-leather-backpack/thumbnail.webp',
     descriptionImages: [
@@ -583,12 +717,12 @@ const List<Product> products = [
       'https://cdn.dummyjson.com/product-images/womens-bags/white-faux-leather-backpack/3.webp',
     ],
   ),
-  Product(
+  SeedProduct(
     category: 'Acessórios',
     name: 'Óculos de Sol Preto',
     storeId: 'cea',
-    originalPrice: 'R\$ 119,90',
-    price: 'R\$ 89,90',
+    originalPrice: 119.90,
+    price: 89.90,
     description: 'Óculos de sol com proteção UV e armação leve.',
     imageUrl: 'https://cdn.dummyjson.com/product-images/sunglasses/black-sun-glasses/thumbnail.webp',
     descriptionImages: [
@@ -597,12 +731,12 @@ const List<Product> products = [
       'https://cdn.dummyjson.com/product-images/sunglasses/black-sun-glasses/3.webp',
     ],
   ),
-  Product(
+  SeedProduct(
     category: 'Acessórios',
     name: 'Óculos Verde e Preto',
     storeId: 'cea',
-    originalPrice: 'R\$ 139,90',
-    price: 'R\$ 109,90',
+    originalPrice: 139.90,
+    price: 109.90,
     description: 'Óculos com armação moderna nas cores verde e preto.',
     imageUrl: 'https://cdn.dummyjson.com/product-images/sunglasses/green-and-black-glasses/thumbnail.webp',
     descriptionImages: [
@@ -611,12 +745,12 @@ const List<Product> products = [
       'https://cdn.dummyjson.com/product-images/sunglasses/green-and-black-glasses/3.webp',
     ],
   ),
-  Product(
+  SeedProduct(
     category: 'Acessórios',
     name: 'Relógio com Pulseira de Couro',
     storeId: 'renner',
-    originalPrice: 'R\$ 319,90',
-    price: 'R\$ 249,90',
+    originalPrice: 319.90,
+    price: 249.90,
     description: 'Relógio analógico clássico com pulseira de couro marrom.',
     imageUrl: 'https://cdn.dummyjson.com/product-images/mens-watches/brown-leather-belt-watch/thumbnail.webp',
     descriptionImages: [
@@ -625,12 +759,12 @@ const List<Product> products = [
       'https://cdn.dummyjson.com/product-images/mens-watches/brown-leather-belt-watch/3.webp',
     ],
   ),
-  Product(
+  SeedProduct(
     category: 'Acessórios',
     name: 'Bolsa Feminina Preta',
     storeId: 'renner',
-    originalPrice: 'R\$ 229,90',
-    price: 'R\$ 179,90',
+    originalPrice: 229.90,
+    price: 179.90,
     description: 'Bolsa de mão elegante com alça ajustável.',
     imageUrl: 'https://cdn.dummyjson.com/product-images/womens-bags/women-handbag-black/thumbnail.webp',
     descriptionImages: [
@@ -639,12 +773,12 @@ const List<Product> products = [
       'https://cdn.dummyjson.com/product-images/womens-bags/women-handbag-black/3.webp',
     ],
   ),
-  Product(
+  SeedProduct(
     category: 'Acessórios',
     name: 'Brinco de Cristal Verde',
     storeId: 'cea',
-    originalPrice: 'R\$ 89,90',
-    price: 'R\$ 69,90',
+    originalPrice: 89.90,
+    price: 69.90,
     description: 'Brinco delicado com cristal verde para ocasiões especiais.',
     imageUrl: 'https://cdn.dummyjson.com/product-images/womens-jewellery/green-crystal-earring/thumbnail.webp',
     descriptionImages: [
@@ -655,11 +789,11 @@ const List<Product> products = [
   ),
 
   // Produtos sem promoção
-  Product(
+  SeedProduct(
     category: 'Mercado',
     name: 'Maçã Fuji (kg)',
     storeId: 'atakarejo',
-    price: 'R\$ 9,90',
+    price: 9.90,
     description:
         'Maçãs frescas, crocantes e docinhas, selecionadas direto do produtor.',
     imageUrl: 'https://cdn.dummyjson.com/product-images/groceries/apple/thumbnail.webp',
@@ -667,22 +801,22 @@ const List<Product> products = [
       'https://cdn.dummyjson.com/product-images/groceries/apple/1.webp',
     ],
   ),
-  Product(
+  SeedProduct(
     category: 'Mercado',
     name: 'Morango (bandeja)',
     storeId: 'atakarejo',
-    price: 'R\$ 8,90',
+    price: 8.90,
     description: 'Bandeja de morangos frescos, ótimos para sobremesas e sucos.',
     imageUrl: 'https://cdn.dummyjson.com/product-images/groceries/strawberry/thumbnail.webp',
     descriptionImages: [
       'https://cdn.dummyjson.com/product-images/groceries/strawberry/1.webp',
     ],
   ),
-  Product(
+  SeedProduct(
     category: 'Mercado',
     name: 'Limão Tahiti (kg)',
     storeId: 'atakarejo',
-    price: 'R\$ 5,90',
+    price: 5.90,
     description:
         'Limões suculentos, perfeitos para temperos, sucos e caipirinhas.',
     imageUrl: 'https://cdn.dummyjson.com/product-images/groceries/lemon/thumbnail.webp',
@@ -690,11 +824,11 @@ const List<Product> products = [
       'https://cdn.dummyjson.com/product-images/groceries/lemon/1.webp',
     ],
   ),
-  Product(
+  SeedProduct(
     category: 'Mercado',
     name: 'Batata (kg)',
     storeId: 'atakarejo',
-    price: 'R\$ 6,49',
+    price: 6.49,
     description:
         'Batatas selecionadas, ideais para fritar, assar ou fazer purê.',
     imageUrl: 'https://cdn.dummyjson.com/product-images/groceries/potatoes/thumbnail.webp',
@@ -702,44 +836,44 @@ const List<Product> products = [
       'https://cdn.dummyjson.com/product-images/groceries/potatoes/1.webp',
     ],
   ),
-  Product(
+  SeedProduct(
     category: 'Mercado',
     name: 'Ovos Brancos (dúzia)',
     storeId: 'atakarejo',
-    price: 'R\$ 11,90',
+    price: 11.90,
     description: 'Dúzia de ovos frescos de granja.',
     imageUrl: 'https://cdn.dummyjson.com/product-images/groceries/eggs/thumbnail.webp',
     descriptionImages: [
       'https://cdn.dummyjson.com/product-images/groceries/eggs/1.webp',
     ],
   ),
-  Product(
+  SeedProduct(
     category: 'Mercado',
     name: 'Mel Puro (500 g)',
     storeId: 'atakarejo',
-    price: 'R\$ 29,90',
+    price: 29.90,
     description: 'Mel puro de abelha, produzido por apicultores da região.',
     imageUrl: 'https://cdn.dummyjson.com/product-images/groceries/honey-jar/thumbnail.webp',
     descriptionImages: [
       'https://cdn.dummyjson.com/product-images/groceries/honey-jar/1.webp',
     ],
   ),
-  Product(
+  SeedProduct(
     category: 'Mercado',
     name: 'Arroz Branco (5 kg)',
     storeId: 'atakarejo',
-    price: 'R\$ 27,90',
+    price: 27.90,
     description: 'Arroz branco tipo 1, soltinho e saboroso.',
     imageUrl: 'https://cdn.dummyjson.com/product-images/groceries/rice/thumbnail.webp',
     descriptionImages: [
       'https://cdn.dummyjson.com/product-images/groceries/rice/1.webp',
     ],
   ),
-  Product(
+  SeedProduct(
     category: 'Mercado',
     name: 'Leite Integral (1 L)',
     storeId: 'atakarejo',
-    price: 'R\$ 5,49',
+    price: 5.49,
     description:
         'Leite integral longa vida, fonte de cálcio para toda a família.',
     imageUrl: 'https://cdn.dummyjson.com/product-images/groceries/milk/thumbnail.webp',
@@ -747,22 +881,22 @@ const List<Product> products = [
       'https://cdn.dummyjson.com/product-images/groceries/milk/1.webp',
     ],
   ),
-  Product(
+  SeedProduct(
     category: 'Mercado',
     name: 'Café Solúvel (200 g)',
     storeId: 'atakarejo',
-    price: 'R\$ 24,90',
+    price: 24.90,
     description: 'Café solúvel de sabor intenso, pronto em segundos.',
     imageUrl: 'https://cdn.dummyjson.com/product-images/groceries/nescafe-coffee/thumbnail.webp',
     descriptionImages: [
       'https://cdn.dummyjson.com/product-images/groceries/nescafe-coffee/1.webp',
     ],
   ),
-  Product(
+  SeedProduct(
     category: 'Mercado',
     name: 'Sorvete (1,5 L)',
     storeId: 'atakarejo',
-    price: 'R\$ 22,90',
+    price: 22.90,
     description: 'Pote de sorvete cremoso, perfeito para os dias quentes.',
     imageUrl: 'https://cdn.dummyjson.com/product-images/groceries/ice-cream/thumbnail.webp',
     descriptionImages: [
@@ -772,33 +906,33 @@ const List<Product> products = [
       'https://cdn.dummyjson.com/product-images/groceries/ice-cream/4.webp',
     ],
   ),
-  Product(
+  SeedProduct(
     category: 'Eletrônicos',
     name: 'Fone Over-Ear Premium',
     storeId: 'magalu',
-    price: 'R\$ 3.999,90',
+    price: 3999.90,
     description: 'Fone com cancelamento de ruído, som de alta fidelidade e almofadas macias.',
     imageUrl: 'https://cdn.dummyjson.com/product-images/mobile-accessories/apple-airpods-max-silver/thumbnail.webp',
     descriptionImages: [
       'https://cdn.dummyjson.com/product-images/mobile-accessories/apple-airpods-max-silver/1.webp',
     ],
   ),
-  Product(
+  SeedProduct(
     category: 'Eletrônicos',
     name: 'Caixa de Som Compacta',
     storeId: 'magalu',
-    price: 'R\$ 699,90',
+    price: 699.90,
     description: 'Caixa de som inteligente e compacta, com som potente para qualquer ambiente.',
     imageUrl: 'https://cdn.dummyjson.com/product-images/mobile-accessories/apple-homepod-mini-cosmic-grey/thumbnail.webp',
     descriptionImages: [
       'https://cdn.dummyjson.com/product-images/mobile-accessories/apple-homepod-mini-cosmic-grey/1.webp',
     ],
   ),
-  Product(
+  SeedProduct(
     category: 'Eletrônicos',
     name: 'Carregador sem Fio',
     storeId: 'magalu',
-    price: 'R\$ 199,90',
+    price: 199.90,
     description:
         'Base de carregamento sem fio para celular e fones compatíveis.',
     imageUrl: 'https://cdn.dummyjson.com/product-images/mobile-accessories/apple-airpower-wireless-charger/thumbnail.webp',
@@ -806,22 +940,22 @@ const List<Product> products = [
       'https://cdn.dummyjson.com/product-images/mobile-accessories/apple-airpower-wireless-charger/1.webp',
     ],
   ),
-  Product(
+  SeedProduct(
     category: 'Eletrônicos',
     name: 'Fone Intra-auricular sem Fio',
     storeId: 'magalu',
-    price: 'R\$ 299,90',
+    price: 299.90,
     description: 'Fone leve com cabo flexível e bateria para o dia todo.',
     imageUrl: 'https://cdn.dummyjson.com/product-images/mobile-accessories/beats-flex-wireless-earphones/thumbnail.webp',
     descriptionImages: [
       'https://cdn.dummyjson.com/product-images/mobile-accessories/beats-flex-wireless-earphones/1.webp',
     ],
   ),
-  Product(
+  SeedProduct(
     category: 'Moda',
     name: 'Camisa Manga Curta Masculina',
     storeId: 'riachuelo',
-    price: 'R\$ 69,90',
+    price: 69.90,
     description: 'Camisa de manga curta em tecido leve, ideal para o calor.',
     imageUrl: 'https://cdn.dummyjson.com/product-images/mens-shirts/man-short-sleeve-shirt/thumbnail.webp',
     descriptionImages: [
@@ -831,11 +965,11 @@ const List<Product> products = [
       'https://cdn.dummyjson.com/product-images/mens-shirts/man-short-sleeve-shirt/4.webp',
     ],
   ),
-  Product(
+  SeedProduct(
     category: 'Moda',
     name: 'Vestido Azul',
     storeId: 'cea',
-    price: 'R\$ 119,90',
+    price: 119.90,
     description: 'Vestido azul de tecido leve e corte soltinho.',
     imageUrl: 'https://cdn.dummyjson.com/product-images/tops/blue-frock/thumbnail.webp',
     descriptionImages: [
@@ -845,11 +979,11 @@ const List<Product> products = [
       'https://cdn.dummyjson.com/product-images/tops/blue-frock/4.webp',
     ],
   ),
-  Product(
+  SeedProduct(
     category: 'Moda',
     name: 'Sapatilha Vermelha',
     storeId: 'mersan',
-    price: 'R\$ 99,90',
+    price: 99.90,
     description: 'Sapatilha confortável e versátil na cor vermelha.',
     imageUrl: 'https://cdn.dummyjson.com/product-images/womens-shoes/red-shoes/thumbnail.webp',
     descriptionImages: [
@@ -859,11 +993,11 @@ const List<Product> products = [
       'https://cdn.dummyjson.com/product-images/womens-shoes/red-shoes/4.webp',
     ],
   ),
-  Product(
+  SeedProduct(
     category: 'Moda',
     name: 'Sandália Dourada',
     storeId: 'mersan',
-    price: 'R\$ 159,90',
+    price: 159.90,
     description: 'Sandália dourada elegante para festas e eventos.',
     imageUrl: 'https://cdn.dummyjson.com/product-images/womens-shoes/golden-shoes-woman/thumbnail.webp',
     descriptionImages: [
@@ -873,11 +1007,11 @@ const List<Product> products = [
       'https://cdn.dummyjson.com/product-images/womens-shoes/golden-shoes-woman/4.webp',
     ],
   ),
-  Product(
+  SeedProduct(
     category: 'Celulares',
     name: 'iPhone X',
     storeId: 'mersan',
-    price: 'R\$ 2.499,90',
+    price: 2499.90,
     description:
         'iPhone com tela OLED de ponta a ponta e reconhecimento facial.',
     imageUrl: 'https://cdn.dummyjson.com/product-images/smartphones/iphone-x/thumbnail.webp',
@@ -887,11 +1021,11 @@ const List<Product> products = [
       'https://cdn.dummyjson.com/product-images/smartphones/iphone-x/3.webp',
     ],
   ),
-  Product(
+  SeedProduct(
     category: 'Celulares',
     name: 'Realme C35',
     storeId: 'mersan',
-    price: 'R\$ 899,90',
+    price: 899.90,
     description:
         'Celular com tela grande, câmera tripla e bateria de alta capacidade.',
     imageUrl: 'https://cdn.dummyjson.com/product-images/smartphones/realme-c35/thumbnail.webp',
@@ -901,11 +1035,11 @@ const List<Product> products = [
       'https://cdn.dummyjson.com/product-images/smartphones/realme-c35/3.webp',
     ],
   ),
-  Product(
+  SeedProduct(
     category: 'Celulares',
     name: 'Vivo S1',
     storeId: 'mersan',
-    price: 'R\$ 1.099,90',
+    price: 1099.90,
     description: 'Celular com câmera frontal retrátil e visual moderno.',
     imageUrl: 'https://cdn.dummyjson.com/product-images/smartphones/vivo-s1/thumbnail.webp',
     descriptionImages: [
@@ -914,11 +1048,11 @@ const List<Product> products = [
       'https://cdn.dummyjson.com/product-images/smartphones/vivo-s1/3.webp',
     ],
   ),
-  Product(
+  SeedProduct(
     category: 'Casa',
     name: 'Cama Casal Estofada',
     storeId: 'magalu',
-    price: 'R\$ 3.499,90',
+    price: 3499.90,
     description: 'Cama de casal com cabeceira estofada e acabamento premium.',
     imageUrl: 'https://cdn.dummyjson.com/product-images/furniture/annibale-colombo-bed/thumbnail.webp',
     descriptionImages: [
@@ -927,11 +1061,11 @@ const List<Product> products = [
       'https://cdn.dummyjson.com/product-images/furniture/annibale-colombo-bed/3.webp',
     ],
   ),
-  Product(
+  SeedProduct(
     category: 'Casa',
     name: 'Cadeira de Escritório',
     storeId: 'magalu',
-    price: 'R\$ 1.299,90',
+    price: 1299.90,
     description:
         'Cadeira ergonômica e elegante para escritório ou home office.',
     imageUrl: 'https://cdn.dummyjson.com/product-images/furniture/knoll-saarinen-executive-conference-chair/thumbnail.webp',
@@ -941,22 +1075,22 @@ const List<Product> products = [
       'https://cdn.dummyjson.com/product-images/furniture/knoll-saarinen-executive-conference-chair/3.webp',
     ],
   ),
-  Product(
+  SeedProduct(
     category: 'Casa',
     name: 'Luminária de Mesa',
     storeId: 'riachuelo',
-    price: 'R\$ 149,90',
+    price: 149.90,
     description: 'Luminária de mesa com luz aconchegante para leitura.',
     imageUrl: 'https://cdn.dummyjson.com/product-images/home-decoration/table-lamp/thumbnail.webp',
     descriptionImages: [
       'https://cdn.dummyjson.com/product-images/home-decoration/table-lamp/1.webp',
     ],
   ),
-  Product(
+  SeedProduct(
     category: 'Casa',
     name: 'Balanço Decorativo',
     storeId: 'riachuelo',
-    price: 'R\$ 229,90',
+    price: 229.90,
     description: 'Balanço decorativo para varanda ou jardim.',
     imageUrl: 'https://cdn.dummyjson.com/product-images/home-decoration/decoration-swing/thumbnail.webp',
     descriptionImages: [
@@ -965,11 +1099,11 @@ const List<Product> products = [
       'https://cdn.dummyjson.com/product-images/home-decoration/decoration-swing/3.webp',
     ],
   ),
-  Product(
+  SeedProduct(
     category: 'Casa',
     name: 'Suporte para Canecas',
     storeId: 'riachuelo',
-    price: 'R\$ 59,90',
+    price: 59.90,
     description:
         'Suporte em formato de árvore para organizar canecas na cozinha.',
     imageUrl: 'https://cdn.dummyjson.com/product-images/kitchen-accessories/mug-tree-stand/thumbnail.webp',
@@ -978,44 +1112,44 @@ const List<Product> products = [
       'https://cdn.dummyjson.com/product-images/kitchen-accessories/mug-tree-stand/2.webp',
     ],
   ),
-  Product(
+  SeedProduct(
     category: 'Beleza',
     name: 'Paleta de Sombras com Espelho',
     storeId: 'boticario',
-    price: 'R\$ 69,90',
+    price: 69.90,
     description: 'Paleta com várias cores de sombra e espelho embutido.',
     imageUrl: 'https://cdn.dummyjson.com/product-images/beauty/eyeshadow-palette-with-mirror/thumbnail.webp',
     descriptionImages: [
       'https://cdn.dummyjson.com/product-images/beauty/eyeshadow-palette-with-mirror/1.webp',
     ],
   ),
-  Product(
+  SeedProduct(
     category: 'Beleza',
     name: 'Batom Vermelho',
     storeId: 'boticario',
-    price: 'R\$ 39,90',
+    price: 39.90,
     description: 'Batom de cor intensa e longa duração.',
     imageUrl: 'https://cdn.dummyjson.com/product-images/beauty/red-lipstick/thumbnail.webp',
     descriptionImages: [
       'https://cdn.dummyjson.com/product-images/beauty/red-lipstick/1.webp',
     ],
   ),
-  Product(
+  SeedProduct(
     category: 'Beleza',
     name: 'Esmalte Vermelho',
     storeId: 'boticario',
-    price: 'R\$ 12,90',
+    price: 12.90,
     description: 'Esmalte de secagem rápida e brilho duradouro.',
     imageUrl: 'https://cdn.dummyjson.com/product-images/beauty/red-nail-polish/thumbnail.webp',
     descriptionImages: [
       'https://cdn.dummyjson.com/product-images/beauty/red-nail-polish/1.webp',
     ],
   ),
-  Product(
+  SeedProduct(
     category: 'Beleza',
     name: 'Perfume Dolce Shine',
     storeId: 'boticario',
-    price: 'R\$ 399,90',
+    price: 399.90,
     description: 'Fragrância feminina frutada e alegre.',
     imageUrl: 'https://cdn.dummyjson.com/product-images/fragrances/dolce-shine-eau-de/thumbnail.webp',
     descriptionImages: [
@@ -1024,11 +1158,11 @@ const List<Product> products = [
       'https://cdn.dummyjson.com/product-images/fragrances/dolce-shine-eau-de/3.webp',
     ],
   ),
-  Product(
+  SeedProduct(
     category: 'Beleza',
     name: 'Sabonete Líquido para Mãos',
     storeId: 'boticario',
-    price: 'R\$ 29,90',
+    price: 29.90,
     description: 'Sabonete líquido suave, com ingredientes de origem vegetal.',
     imageUrl: 'https://cdn.dummyjson.com/product-images/skin-care/attitude-super-leaves-hand-soap/thumbnail.webp',
     descriptionImages: [
@@ -1037,55 +1171,55 @@ const List<Product> products = [
       'https://cdn.dummyjson.com/product-images/skin-care/attitude-super-leaves-hand-soap/3.webp',
     ],
   ),
-  Product(
+  SeedProduct(
     category: 'Esportes',
     name: 'Bola de Basquete',
     storeId: 'centauro',
-    price: 'R\$ 89,90',
+    price: 89.90,
     description: 'Bola de basquete com ótima aderência para quadras internas e externas.',
     imageUrl: 'https://cdn.dummyjson.com/product-images/sports-accessories/basketball/thumbnail.webp',
     descriptionImages: [
       'https://cdn.dummyjson.com/product-images/sports-accessories/basketball/1.webp',
     ],
   ),
-  Product(
+  SeedProduct(
     category: 'Esportes',
     name: 'Raquete de Tênis',
     storeId: 'centauro',
-    price: 'R\$ 249,90',
+    price: 249.90,
     description: 'Raquete leve e equilibrada para iniciantes e intermediários.',
     imageUrl: 'https://cdn.dummyjson.com/product-images/sports-accessories/tennis-racket/thumbnail.webp',
     descriptionImages: [
       'https://cdn.dummyjson.com/product-images/sports-accessories/tennis-racket/1.webp',
     ],
   ),
-  Product(
+  SeedProduct(
     category: 'Esportes',
     name: 'Bola de Futebol',
     storeId: 'centauro',
-    price: 'R\$ 99,90',
+    price: 99.90,
     description: 'Bola de futebol resistente para campo e society.',
     imageUrl: 'https://cdn.dummyjson.com/product-images/sports-accessories/football/thumbnail.webp',
     descriptionImages: [
       'https://cdn.dummyjson.com/product-images/sports-accessories/football/1.webp',
     ],
   ),
-  Product(
+  SeedProduct(
     category: 'Esportes',
     name: 'Aro de Basquete',
     storeId: 'centauro',
-    price: 'R\$ 179,90',
+    price: 179.90,
     description: 'Aro de basquete com rede, fácil de instalar.',
     imageUrl: 'https://cdn.dummyjson.com/product-images/sports-accessories/basketball-rim/thumbnail.webp',
     descriptionImages: [
       'https://cdn.dummyjson.com/product-images/sports-accessories/basketball-rim/1.webp',
     ],
   ),
-  Product(
+  SeedProduct(
     category: 'Informática',
     name: 'Notebook Asus Zenbook Pro Duo',
     storeId: 'magalu',
-    price: 'R\$ 11.999,90',
+    price: 11999.90,
     description:
         'Notebook com duas telas para produtividade e criação de conteúdo.',
     imageUrl: 'https://cdn.dummyjson.com/product-images/laptops/asus-zenbook-pro-dual-screen-laptop/thumbnail.webp',
@@ -1095,11 +1229,11 @@ const List<Product> products = [
       'https://cdn.dummyjson.com/product-images/laptops/asus-zenbook-pro-dual-screen-laptop/3.webp',
     ],
   ),
-  Product(
+  SeedProduct(
     category: 'Informática',
     name: 'Notebook Huawei Matebook X Pro',
     storeId: 'magalu',
-    price: 'R\$ 7.999,90',
+    price: 7999.90,
     description: 'Notebook leve com tela de alta resolução e corpo em metal.',
     imageUrl: 'https://cdn.dummyjson.com/product-images/laptops/huawei-matebook-x-pro/thumbnail.webp',
     descriptionImages: [
@@ -1108,11 +1242,11 @@ const List<Product> products = [
       'https://cdn.dummyjson.com/product-images/laptops/huawei-matebook-x-pro/3.webp',
     ],
   ),
-  Product(
+  SeedProduct(
     category: 'Informática',
     name: 'Tablet Samsung Galaxy Tab',
     storeId: 'magalu',
-    price: 'R\$ 1.999,90',
+    price: 1999.90,
     description: 'Tablet para estudos, vídeos e navegação.',
     imageUrl: 'https://cdn.dummyjson.com/product-images/tablets/samsung-galaxy-tab-white/thumbnail.webp',
     descriptionImages: [
@@ -1122,11 +1256,11 @@ const List<Product> products = [
       'https://cdn.dummyjson.com/product-images/tablets/samsung-galaxy-tab-white/4.webp',
     ],
   ),
-  Product(
+  SeedProduct(
     category: 'Acessórios',
     name: 'Óculos de Sol Clássico',
     storeId: 'cea',
-    price: 'R\$ 79,90',
+    price: 79.90,
     description: 'Óculos de sol de design clássico com proteção UV.',
     imageUrl: 'https://cdn.dummyjson.com/product-images/sunglasses/classic-sun-glasses/thumbnail.webp',
     descriptionImages: [
@@ -1135,11 +1269,11 @@ const List<Product> products = [
       'https://cdn.dummyjson.com/product-images/sunglasses/classic-sun-glasses/3.webp',
     ],
   ),
-  Product(
+  SeedProduct(
     category: 'Acessórios',
     name: 'Bolsa de Couro Premium',
     storeId: 'renner',
-    price: 'R\$ 1.999,90',
+    price: 1999.90,
     description: 'Bolsa de couro com acabamento refinado e alça de mão.',
     imageUrl: 'https://cdn.dummyjson.com/product-images/womens-bags/prada-women-bag/thumbnail.webp',
     descriptionImages: [
@@ -1148,11 +1282,11 @@ const List<Product> products = [
       'https://cdn.dummyjson.com/product-images/womens-bags/prada-women-bag/3.webp',
     ],
   ),
-  Product(
+  SeedProduct(
     category: 'Acessórios',
     name: 'Brinco Oval Verde',
     storeId: 'cea',
-    price: 'R\$ 59,90',
+    price: 59.90,
     description: 'Brinco oval com pedra verde, delicado e elegante.',
     imageUrl: 'https://cdn.dummyjson.com/product-images/womens-jewellery/green-oval-earring/thumbnail.webp',
     descriptionImages: [
@@ -1161,11 +1295,11 @@ const List<Product> products = [
       'https://cdn.dummyjson.com/product-images/womens-jewellery/green-oval-earring/3.webp',
     ],
   ),
-  Product(
+  SeedProduct(
     category: 'Acessórios',
     name: 'Relógio Dourado Feminino',
     storeId: 'renner',
-    price: 'R\$ 899,90',
+    price: 899.90,
     description: 'Relógio feminino dourado com mostrador elegante.',
     imageUrl: 'https://cdn.dummyjson.com/product-images/womens-watches/watch-gold-for-women/thumbnail.webp',
     descriptionImages: [

@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
+import '../providers/auth_provider.dart';
+import 'profile_screen.dart';
 import 'cart_screen.dart';
 import 'categories_screen.dart';
 import 'seller_central_screen.dart';
@@ -59,8 +62,9 @@ class MoreScreen extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.center,
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
-                        'Usuário Feira +',
+                      Text(
+                        context.watch<AuthProvider>().profile?.name ??
+                            'Usuário Feira +',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
@@ -73,7 +77,12 @@ class MoreScreen extends StatelessWidget {
                       const SizedBox(height: 2),
 
                       TextButton(
-                        onPressed: () {},
+                        onPressed: () => Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => const ProfileScreen(),
+                          ),
+                        ),
                         style: TextButton.styleFrom(
                           padding: EdgeInsets.zero,
                           minimumSize: Size.zero,
@@ -182,6 +191,25 @@ class MoreScreen extends StatelessWidget {
                   ),
 
                   const _SectionDivider(),
+
+                  _MoreMenuItem(
+                    icon: Icons.person_outline,
+                    title: 'Meu perfil',
+                    onTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => const ProfileScreen(),
+                        ),
+                      );
+                    },
+                  ),
+
+                  _MoreMenuItem(
+                    icon: Icons.logout,
+                    title: 'Sair',
+                    onTap: () => confirmLogout(context),
+                  ),
 
                   _MoreMenuItem(
                     icon: Icons.settings_outlined,

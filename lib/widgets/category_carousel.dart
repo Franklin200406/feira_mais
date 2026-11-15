@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../utils/categories.dart';
+
 class CategoryCarousel extends StatelessWidget {
   final String selectedCategory;
   final ValueChanged<String> onCategorySelected;
@@ -10,18 +12,7 @@ class CategoryCarousel extends StatelessWidget {
     required this.onCategorySelected,
   });
 
-  static const List<String> categories = [
-    'Tudo',
-    'Mercado',
-    'Moda',
-    'Celulares',
-    'Eletrônicos',
-    'Casa',
-    'Beleza',
-    'Esportes',
-    'Informática',
-    'Acessórios',
-  ];
+  static const List<String> categories = ['Tudo', ...productCategories];
 
   @override
   Widget build(BuildContext context) {

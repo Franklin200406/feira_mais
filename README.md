@@ -1,17 +1,65 @@
-# feiramais_pi.
+# Feira +
 
-A new Flutter project.
+App Flutter (trabalho acadêmico): marketplace de lojas de Feira de Santana. Usuários se cadastram, criam lojas, cadastram produtos com foto, e qualquer usuário logado busca e filtra produtos e vê o perfil das lojas. Backend: Firebase (Auth, Firestore, Storage).
 
-## Getting Started
+## Funcionalidades
+- Login, cadastro, recuperação de senha e logout
+- Home com categorias, carrosséis e produtos do Firestore
+- Central do Vendedor: CRUD de lojas e de produtos, com upload de imagem (galeria/câmera)
+- Busca sem acento, filtros por categoria, preço e promoção, ordenação
+- Perfil da loja com ranking de vendas; Meu perfil
+- Carrinho em memória
+- Dados de exemplo (Meu perfil → Dados de demonstração)
+- Erros em PT-BR e estados de carregando/vazio/erro
 
-This project is a starting point for a Flutter application.
+## Pré-requisitos
+Flutter com Dart ^3.13.2, conta Google e Node.js (para a Firebase CLI).
 
-A few resources to get you started if this is your first Flutter project:
+## Configurar o Firebase
+1. Crie um projeto em <https://console.firebase.google.com>.
+2. **Authentication** → Método de login → habilite **E-mail/senha**.
+3. **Firestore Database** → criar banco.
+4. **Storage** → começar.
+5. Instale as ferramentas:
+   ```
+   npm install -g firebase-tools
+   firebase login
+   dart pub global activate flutterfire_cli
+   ```
+6. Na raiz do projeto, rode `flutterfire configure` (sobrescreve o placeholder `lib/firebase_options.dart`).
+7. Publique regras e índices: `firebase deploy --only firestore:rules,firestore:indexes,storage` (se necessário, ajuste `firebase.json`/`.firebaserc` para o seu projeto com `firebase use`).
+8. Se o Firestore pedir um índice, abra o link do erro no console ou use `firestore.indexes.json`.
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+Enquanto `firebase_options.dart` for placeholder, as chaves são `SUBSTITUIR_*` e o app não conecta ao Firebase (`DefaultFirebaseOptions.isPlaceholder`).
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+## Rodar e testar
+```
+flutter pub get
+flutter run
+flutter analyze
+flutter test
+```
+
+## Estrutura de pastas
+```
+lib/
+  main.dart, firebase_options.dart
+  models/      AppUser, Store, Product
+  services/    auth, store, product, storage, seed
+  providers/   auth, store, product, cart
+  screens/     telas (auth/ = login, cadastro, recuperação, AuthGate)
+  widgets/     componentes reutilizáveis
+  utils/       validators, formatters, filtros, erros, categorias
+  theme/       app_theme.dart
+  data/        seed_data.dart
+docs/          documentação
+firestore.rules, storage.rules, firestore.indexes.json, firebase.json
+```
+
+## Documentação
+- [Análise de requisitos](docs/ANALISE.md)
+- [Backlog e Kanban](docs/BACKLOG.md)
+- [Documentação técnica](docs/DOCUMENTACAO_TECNICA.md)
+- [Roteiro de apresentação](docs/ROTEIRO_APRESENTACAO.md)
+- [Decisões](docs/DECISOES.md)
+- [Contrato de arquitetura](docs/CONTRATO.md)

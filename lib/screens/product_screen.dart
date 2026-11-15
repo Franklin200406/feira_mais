@@ -1,7 +1,12 @@
 import 'package:flutter/material.dart';
 
-import '../data/stores.dart';
+import 'package:provider/provider.dart';
+
 import '../models/product.dart';
+import '../providers/cart_provider.dart';
+import '../providers/product_provider.dart';
+import '../providers/store_provider.dart';
+import '../utils/formatters.dart';
 import '../widgets/store_avatar.dart';
 import '../widgets/product_image.dart';
 import 'cart_screen.dart';
@@ -19,23 +24,16 @@ class ProductScreen extends StatefulWidget {
 class _ProductScreenState extends State<ProductScreen> {
   int quantity = 1;
 
-  // Converte "R$ 1.299,90" em 1299.90
-  double? _parsePrice(String? price) {
-    if (price == null) {
-      return null;
-    }
-
-    final cleaned = price
-        .replaceAll(RegExp(r'[^0-9,]'), '')
-        .replaceAll(',', '.');
-    return double.tryParse(cleaned);
-  }
+  // Versão mais recente do produto (reflete edições), com fallback ao recebido
+  Product get product =>
+      context.watch<ProductProvider>().byId(widget.product.id) ??
+      widget.product;
 
   int? get discountPercentage {
-    final original = _parsePrice(widget.product.originalPrice);
-    final promotional = _parsePrice(widget.product.price);
+    final original = product.originalPrice;
+    final promotional = product.price;
 
-    if (original == null || promotional == null || original <= 0) {
+    if (original == null || original <= 0) {
       return null;
     }
 
@@ -44,6 +42,7 @@ class _ProductScreenState extends State<ProductScreen> {
   }
 
   void _addToCart() {
+    context.read<CartProvider>().add(widget.product, quantity: quantity);
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         backgroundColor: Colors.deepPurple,
@@ -67,7 +66,7 @@ class _ProductScreenState extends State<ProductScreen> {
 
   // Abre as fotos do produto em tela cheia, com zoom
   void _openImageViewer(int initialIndex) {
-    final images = widget.product.descriptionImages;
+    final images = product.descriptionImages;
 
     showDialog(
       context: context,
@@ -121,7 +120,27 @@ class _ProductScreenState extends State<ProductScreen> {
   }
 
   Widget _buildSellerCard() {
-    final store = findStore(widget.product.storeId);
+    final store = context.watch<StoreProvider>().byId(product.storeId);
+
+    if (store == null) {
+      return Container(
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: Colors.grey.shade100,
+          borderRadius: BorderRadius.circular(14),
+        ),
+        child: Row(
+          children: [
+            Icon(Icons.storefront_outlined, color: Colors.grey.shade600),
+            const SizedBox(width: 12),
+            Text(
+              'Loja indisponível',
+              style: TextStyle(color: Colors.grey.shade700),
+            ),
+          ],
+        ),
+      );
+    }
 
     return Material(
       color: Colors.grey.shade100,
@@ -179,6 +198,7 @@ class _ProductScreenState extends State<ProductScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final product = this.product;
     final discount = discountPercentage;
 
     return Scaffold(
@@ -200,7 +220,11 @@ class _ProductScreenState extends State<ProductScreen> {
                 MaterialPageRoute(builder: (context) => const CartScreen()),
               );
             },
-            icon: const Icon(Icons.shopping_cart_outlined),
+            icon: Badge(
+              isLabelVisible: context.watch<CartProvider>().itemCount > 0,
+              label: Text('${context.watch<CartProvider>().itemCount}'),
+              child: const Icon(Icons.shopping_cart_outlined),
+            ),
           ),
         ],
       ),
@@ -214,7 +238,7 @@ class _ProductScreenState extends State<ProductScreen> {
             child: Stack(
               children: [
                 ProductImage(
-                  imageUrl: widget.product.imageUrl,
+                  imageUrl: product.imageUrl,
                   iconSize: 100,
                   borderRadius: 14,
                 ),
@@ -248,16 +272,16 @@ class _ProductScreenState extends State<ProductScreen> {
 
           // Nome do produto
           Text(
-            widget.product.name,
+            product.name,
             style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
           ),
 
           const SizedBox(height: 12),
 
           // Preço original (só para produtos em promoção)
-          if (widget.product.isOnSale) ...[
+          if (product.isOnSale) ...[
             Text(
-              widget.product.originalPrice!,
+              formatPrice(product.originalPrice!),
               style: const TextStyle(
                 fontSize: 15,
                 color: Colors.grey,
@@ -269,7 +293,7 @@ class _ProductScreenState extends State<ProductScreen> {
 
           // Preço de venda
           Text(
-            widget.product.price,
+            formatPrice(product.price),
             style: const TextStyle(
               fontSize: 28,
               fontWeight: FontWeight.bold,
@@ -370,7 +394,9 @@ class _ProductScreenState extends State<ProductScreen> {
                 ),
                 const SizedBox(height: 12),
                 Text(
-                  widget.product.description,
+                  product.description.isEmpty
+                      ? 'Sem descrição.'
+                      : product.description,
                   style: TextStyle(fontSize: 14, color: Colors.grey.shade700),
                 ),
               ],
@@ -378,7 +404,7 @@ class _ProductScreenState extends State<ProductScreen> {
           ),
 
           // Imagens de descrição do produto
-          if (widget.product.descriptionImages.isNotEmpty) ...[
+          if (product.descriptionImages.isNotEmpty) ...[
             const SizedBox(height: 20),
             const Text(
               'Fotos do produto',
@@ -389,7 +415,7 @@ class _ProductScreenState extends State<ProductScreen> {
               height: 220,
               child: ListView.separated(
                 scrollDirection: Axis.horizontal,
-                itemCount: widget.product.descriptionImages.length,
+                itemCount: product.descriptionImages.length,
                 separatorBuilder: (context, index) {
                   return const SizedBox(width: 12);
                 },
@@ -401,7 +427,7 @@ class _ProductScreenState extends State<ProductScreen> {
                     child: SizedBox(
                       width: 220,
                       child: ProductImage(
-                        imageUrl: widget.product.descriptionImages[index],
+                        imageUrl: product.descriptionImages[index],
                         borderRadius: 14,
                       ),
                     ),
