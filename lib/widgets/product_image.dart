@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../utils/app_image.dart';
 
 // Imagem de produto carregada da internet, com fundo cinza,
 // indicador de carregamento e ícone de erro.
@@ -27,7 +28,7 @@ class ProductImage extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       child: imageUrl.isEmpty
           ? Icon(Icons.image_outlined, size: iconSize, color: Colors.grey)
-          : Image.network(
+          : appImage(
               imageUrl,
               fit: fit,
               loadingBuilder: (context, child, loadingProgress) {

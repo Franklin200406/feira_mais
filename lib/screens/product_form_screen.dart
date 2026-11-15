@@ -9,6 +9,7 @@ import '../utils/categories.dart';
 import '../utils/formatters.dart';
 import '../utils/validators.dart' as v;
 import '../widgets/image_picker_field.dart';
+import '../utils/app_image.dart';
 
 /// Criar ou editar um produto de uma loja.
 class ProductFormScreen extends StatefulWidget {
@@ -326,7 +327,7 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
                     _thumb(
                       onRemove: () =>
                           setState(() => _existingExtras.remove(url)),
-                      child: Image.network(
+                      child: appImage(
                         url,
                         fit: BoxFit.cover,
                         loadingBuilder: (context, child, progress) =>

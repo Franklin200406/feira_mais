@@ -11,6 +11,7 @@ import '../widgets/store_avatar.dart';
 import '../widgets/product_image.dart';
 import 'cart_screen.dart';
 import 'store_screen.dart';
+import '../utils/app_image.dart';
 
 class ProductScreen extends StatefulWidget {
   final Product product;
@@ -82,7 +83,7 @@ class _ProductScreenState extends State<ProductScreen> {
                 itemBuilder: (context, index) {
                   return InteractiveViewer(
                     child: Center(
-                      child: Image.network(
+                      child: appImage(
                         images[index],
                         fit: BoxFit.contain,
                         errorBuilder: (context, error, stackTrace) {

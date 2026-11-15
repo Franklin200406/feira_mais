@@ -3,6 +3,8 @@ import 'dart:io';
 
 import 'package:firebase_auth/firebase_auth.dart';
 
+import '../services/storage_service.dart' show ImageTooLargeException;
+
 /// Traduz exceções do Firebase/rede em mensagens amigáveis em PT-BR.
 String translateError(Object e) {
   if (e is FirebaseAuthException) {
@@ -54,6 +56,9 @@ String translateError(Object e) {
       default:
         return 'Erro no servidor (${e.code}).';
     }
+  }
+  if (e is ImageTooLargeException) {
+    return 'A imagem é muito grande. Escolha outra foto (máx. 200 KB após a compressão).';
   }
   if (e is SocketException) {
     return 'Sem conexão com a internet.';

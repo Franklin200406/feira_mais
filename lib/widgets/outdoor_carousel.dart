@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../models/store.dart';
 import '../screens/store_screen.dart';
 import 'store_avatar.dart';
+import '../utils/app_image.dart';
 
 // Carrossel da tela inicial com as lojas que mais venderam no trimestre
 class OutdoorCarousel extends StatefulWidget {
@@ -143,7 +144,7 @@ class _StoreBanner extends StatelessWidget {
           if (store.imageUrl.isEmpty)
             Container(color: store.color)
           else
-            Image.network(
+            appImage(
             store.imageUrl,
             fit: BoxFit.cover,
             loadingBuilder: (context, child, loadingProgress) {

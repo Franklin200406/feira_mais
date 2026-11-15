@@ -11,6 +11,7 @@ import '../widgets/product_grid.dart';
 import '../widgets/state_views.dart';
 import '../widgets/store_avatar.dart';
 import 'store_form_screen.dart';
+import '../utils/app_image.dart';
 
 // Vitrine com todos os produtos de uma loja
 class StoreScreen extends StatefulWidget {
@@ -67,7 +68,7 @@ class _StoreScreenState extends State<StoreScreen> {
                   if (store.imageUrl.isEmpty)
                     Container(color: store.color)
                   else
-                    Image.network(
+                    appImage(
                       store.imageUrl,
                       fit: BoxFit.cover,
                       errorBuilder: (context, error, stackTrace) {

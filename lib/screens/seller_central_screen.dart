@@ -10,6 +10,7 @@ import '../utils/formatters.dart';
 import 'product_form_screen.dart';
 import 'store_form_screen.dart';
 import 'store_screen.dart';
+import '../utils/app_image.dart';
 
 /// Central do Vendedor: lojas do usuário logado e gestão de produtos.
 class SellerCentralScreen extends StatelessWidget {
@@ -225,7 +226,7 @@ class _NetImage extends StatelessWidget {
       borderRadius: BorderRadius.circular(radius),
       child: url.isEmpty
           ? placeholder
-          : Image.network(
+          : appImage(
               url,
               width: size,
               height: size,

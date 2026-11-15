@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../services/storage_service.dart';
+import '../utils/app_image.dart';
+import '../utils/firebase_errors.dart';
 
 /// Campo de imagem: galeria ou câmera, com preview e botão de remover.
 ///
@@ -43,10 +45,14 @@ class _ImagePickerFieldState extends State<ImagePickerField> {
     try {
       final picked = await _storage.pick(source);
       if (picked != null) widget.onChanged(picked);
-    } catch (_) {
+    } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Não foi possível acessar a imagem.')),
+          SnackBar(
+            content: Text(e is ImageTooLargeException
+                ? translateError(e)
+                : 'Não foi possível acessar a imagem.'),
+          ),
         );
       }
     } finally {
@@ -133,7 +139,7 @@ class _ImagePickerFieldState extends State<ImagePickerField> {
       );
     }
     if (_hasExisting) {
-      return Image.network(
+      return appImage(
         widget.existingUrl!,
         fit: BoxFit.cover,
         loadingBuilder: (context, child, progress) {
