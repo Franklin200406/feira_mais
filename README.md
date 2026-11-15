@@ -1,11 +1,11 @@
 # Feira +
 
-App Flutter (trabalho acadêmico): marketplace de lojas de Feira de Santana. Usuários se cadastram, criam lojas, cadastram produtos com foto, e qualquer usuário logado busca e filtra produtos e vê o perfil das lojas. Backend: Firebase (Auth, Firestore, Storage).
+App Flutter (trabalho acadêmico): marketplace de lojas de Feira de Santana. Usuários se cadastram, criam lojas, cadastram produtos com foto, e qualquer usuário logado busca e filtra produtos e vê o perfil das lojas. Backend: Firebase (Auth e Firestore, no plano gratuito Spark).
 
 ## Funcionalidades
 - Login, cadastro, recuperação de senha e logout
 - Home com categorias, carrosséis e produtos do Firestore
-- Central do Vendedor: CRUD de lojas e de produtos, com upload de imagem (galeria/câmera)
+- Central do Vendedor: CRUD de lojas e de produtos, com foto (galeria/câmera). As fotos são reduzidas (até 800 px, máx. 200 KB cada) e guardadas no próprio documento do Firestore como data URL, sem usar o Firebase Storage (que exige o plano Blaze)
 - Busca sem acento, filtros por categoria, preço e promoção, ordenação
 - Perfil da loja com ranking de vendas; Meu perfil
 - Carrinho em memória
@@ -19,7 +19,7 @@ Flutter com Dart ^3.13.2, conta Google e Node.js (para a Firebase CLI).
 1. Crie um projeto em <https://console.firebase.google.com>.
 2. **Authentication** → Método de login → habilite **E-mail/senha**.
 3. **Firestore Database** → criar banco.
-4. **Storage** → começar.
+4. O **Storage** não é necessário (as imagens ficam no Firestore).
 5. Instale as ferramentas:
    ```
    npm install -g firebase-tools
@@ -27,7 +27,7 @@ Flutter com Dart ^3.13.2, conta Google e Node.js (para a Firebase CLI).
    dart pub global activate flutterfire_cli
    ```
 6. Na raiz do projeto, rode `flutterfire configure` (sobrescreve o placeholder `lib/firebase_options.dart`).
-7. Publique regras e índices: `firebase deploy --only firestore:rules,firestore:indexes,storage` (se necessário, ajuste `firebase.json`/`.firebaserc` para o seu projeto com `firebase use`).
+7. Publique regras e índices: `firebase deploy --only firestore:rules,firestore:indexes` (se necessário, ajuste `firebase.json`/`.firebaserc` para o seu projeto com `firebase use`).
 8. Se o Firestore pedir um índice, abra o link do erro no console ou use `firestore.indexes.json`.
 
 Enquanto `firebase_options.dart` for placeholder, as chaves são `SUBSTITUIR_*` e o app não conecta ao Firebase (`DefaultFirebaseOptions.isPlaceholder`).
