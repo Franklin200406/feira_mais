@@ -41,20 +41,20 @@ class DefaultFirebaseOptions {
       currentPlatform.apiKey.startsWith(placeholder);
 
   static const FirebaseOptions web = FirebaseOptions(
-    apiKey: 'SUBSTITUIR_API_KEY_WEB',
-    appId: 'SUBSTITUIR_APP_ID_WEB',
-    messagingSenderId: 'SUBSTITUIR_SENDER_ID',
-    projectId: 'SUBSTITUIR_PROJECT_ID',
-    authDomain: 'SUBSTITUIR_AUTH_DOMAIN',
-    storageBucket: 'SUBSTITUIR_STORAGE_BUCKET',
+    apiKey: 'AIzaSyAErARTfS84ByXdx41Wy4dEHo3IJtrOPtk',
+    appId: '1:788386504447:web:ef9bb0caed20adccaeb6ca',
+    messagingSenderId: '788386504447',
+    projectId: 'feiramais-pi',
+    authDomain: 'feiramais-pi.firebaseapp.com',
+    storageBucket: 'feiramais-pi.firebasestorage.app',
   );
 
   static const FirebaseOptions android = FirebaseOptions(
-    apiKey: 'SUBSTITUIR_API_KEY_ANDROID',
-    appId: 'SUBSTITUIR_APP_ID_ANDROID',
-    messagingSenderId: 'SUBSTITUIR_SENDER_ID',
-    projectId: 'SUBSTITUIR_PROJECT_ID',
-    storageBucket: 'SUBSTITUIR_STORAGE_BUCKET',
+    apiKey: 'AIzaSyD6MLaADh_qrGbrBHyrCWtNmP58K-iGaVE',
+    appId: '1:788386504447:android:0e77e0fa1cef6739aeb6ca',
+    messagingSenderId: '788386504447',
+    projectId: 'feiramais-pi',
+    storageBucket: 'feiramais-pi.firebasestorage.app',
   );
 
   static const FirebaseOptions ios = FirebaseOptions(
