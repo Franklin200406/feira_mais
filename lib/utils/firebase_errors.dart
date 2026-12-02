@@ -3,7 +3,8 @@ import 'dart:io';
 
 import 'package:firebase_auth/firebase_auth.dart';
 
-import '../services/storage_service.dart' show ImageTooLargeException;
+import '../services/storage_service.dart'
+    show ImageTooLargeException, InvalidImageException;
 
 /// Traduz exceções do Firebase/rede em mensagens amigáveis em PT-BR.
 String translateError(Object e) {
@@ -53,12 +54,17 @@ String translateError(Object e) {
         return 'Limite de uso excedido. Tente mais tarde.';
       case 'canceled':
         return 'Operação cancelada.';
+      case 'already-exists':
+        return e.message ?? 'Este item já existe.';
       default:
         return 'Erro no servidor (${e.code}).';
     }
   }
   if (e is ImageTooLargeException) {
-    return 'A imagem é muito grande. Escolha outra foto (máx. 200 KB após a compressão).';
+    return 'Não foi possível reduzir esta imagem. Escolha outra foto.';
+  }
+  if (e is InvalidImageException) {
+    return 'Arquivo de imagem inválido. Escolha uma foto JPG, PNG ou WebP.';
   }
   if (e is SocketException) {
     return 'Sem conexão com a internet.';

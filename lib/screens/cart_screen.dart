@@ -1,14 +1,121 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../models/order.dart';
+import '../providers/auth_provider.dart';
 import '../providers/cart_provider.dart';
+import '../services/order_service.dart';
+import '../utils/firebase_errors.dart';
+import 'orders_screen.dart';
 import '../utils/formatters.dart';
 import '../widgets/product_image.dart';
-import 'categories_screen.dart';
-import 'more_screen.dart';
+import '../widgets/app_bottom_nav.dart';
 
-class CartScreen extends StatelessWidget {
+class CartScreen extends StatefulWidget {
   const CartScreen({super.key});
+
+  @override
+  State<CartScreen> createState() => _CartScreenState();
+}
+
+class _CartScreenState extends State<CartScreen> {
+  bool _placing = false;
+
+  @override
+  void initState() {
+    super.initState();
+    // Avisos de outras telas (ex.: "adicionado ao carrinho") não devem
+    // cobrir os botões do carrinho.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) ScaffoldMessenger.of(context).hideCurrentSnackBar();
+    });
+  }
+
+  Future<void> _confirmClear(BuildContext context) async {
+    final cart = context.read<CartProvider>();
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Esvaziar carrinho'),
+        content: const Text('Remover todos os itens do carrinho?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Cancelar'),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(minimumSize: const Size(88, 40)),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Esvaziar'),
+          ),
+        ],
+      ),
+    );
+    if (ok == true) cart.clear();
+  }
+
+  /// Grava o pedido no Firestore e esvazia o carrinho (Realtime Database).
+  Future<void> _checkout(BuildContext context) async {
+    if (_placing) return;
+    final cart = context.read<CartProvider>();
+    final uid = context.read<AuthProvider>().user?.uid;
+    final messenger = ScaffoldMessenger.of(context);
+    final navigator = Navigator.of(context);
+    if (uid == null || cart.isEmpty) return;
+
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Finalizar pedido'),
+        content: Text(
+          'Confirmar o pedido de ${cart.itemCount} '
+          '${cart.itemCount == 1 ? 'item' : 'itens'} no total de '
+          '${formatPrice(cart.total)}?',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Voltar'),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(minimumSize: const Size(88, 40)),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Confirmar'),
+          ),
+        ],
+      ),
+    );
+    if (ok != true || !mounted) return;
+
+    setState(() => _placing = true);
+    try {
+      final items = [
+        for (final i in cart.items)
+          OrderItem(
+            productId: i.product.id,
+            storeId: i.product.storeId,
+            name: i.product.name,
+            imageUrl: i.product.imageUrl,
+            price: i.product.price,
+            quantity: i.quantity,
+          ),
+      ];
+      await OrderService()
+          .create(uid, items)
+          .timeout(const Duration(seconds: 20));
+      cart.clear();
+      messenger.showSnackBar(
+        const SnackBar(content: Text('Pedido realizado com sucesso!')),
+      );
+      navigator.pushReplacement(
+        MaterialPageRoute(builder: (_) => const OrdersScreen()),
+      );
+    } catch (e) {
+      messenger.showSnackBar(SnackBar(content: Text(translateError(e))));
+    } finally {
+      if (mounted) setState(() => _placing = false);
+    }
+  }
 
   Widget _buildEmpty(BuildContext context) {
     return Center(
@@ -132,7 +239,7 @@ class CartScreen extends StatelessWidget {
                   children: [
                     Expanded(
                       child: OutlinedButton(
-                        onPressed: cart.clear,
+                        onPressed: () => _confirmClear(context),
                         child: const Text('Esvaziar'),
                       ),
                     ),
@@ -140,23 +247,24 @@ class CartScreen extends StatelessWidget {
                     Expanded(
                       flex: 2,
                       child: ElevatedButton(
-                        onPressed: () {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(
-                              content: Text(
-                                'A finalização de pedidos estará disponível em breve.',
-                              ),
-                            ),
-                          );
-                        },
+                        onPressed: () => _checkout(context),
                         style: ElevatedButton.styleFrom(
                           backgroundColor: Colors.orange,
                           foregroundColor: Colors.white,
                         ),
-                        child: const Text(
-                          'Finalizar pedido',
-                          style: TextStyle(fontWeight: FontWeight.bold),
-                        ),
+                        child: _placing
+                            ? const SizedBox(
+                                width: 20,
+                                height: 20,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                  color: Colors.white,
+                                ),
+                              )
+                            : const Text(
+                                'Finalizar pedido',
+                                style: TextStyle(fontWeight: FontWeight.bold),
+                              ),
                       ),
                     ),
                   ],
@@ -190,58 +298,7 @@ class CartScreen extends StatelessWidget {
 
       body: cart.isEmpty ? _buildEmpty(context) : _buildItems(context, cart),
 
-      bottomNavigationBar: BottomNavigationBar(
-        currentIndex: 2,
-        type: BottomNavigationBarType.fixed,
-        backgroundColor: Colors.white,
-        selectedItemColor: Colors.orange,
-        unselectedItemColor: Colors.black,
-        onTap: (index) {
-          if (index == 0) {
-          Navigator.of(context).popUntil((route) => route.isFirst);
-          }
-
-          if (index == 1) {
-            Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (context) => const CategoriesScreen(),
-              ),
-            );
-          }
-
-          if (index == 3) {
-          Navigator.push(
-          context,
-          MaterialPageRoute(
-          builder: (context) => const MoreScreen(),
-          ),
-        );
-      }
-    },
-        items: const [
-          BottomNavigationBarItem(
-            icon: Icon(Icons.home_outlined),
-            activeIcon: Icon(Icons.home),
-            label: 'Início',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.grid_view_outlined),
-            activeIcon: Icon(Icons.grid_view),
-            label: 'Categorias',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.shopping_cart_outlined),
-            activeIcon: Icon(Icons.shopping_cart),
-            label: 'Carrinho',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.menu),
-            activeIcon: Icon(Icons.menu),
-            label: 'Mais',
-          ),
-        ],
-      ),
+      bottomNavigationBar: const AppBottomNav(currentIndex: 2),
     );
   }
 }
@@ -296,6 +353,7 @@ class _CartItemTile extends StatelessWidget {
                 Row(
                   children: [
                     IconButton(
+                      tooltip: 'Diminuir quantidade',
                       visualDensity: VisualDensity.compact,
                       onPressed: () =>
                           cart.setQuantity(product.id, item.quantity - 1),
@@ -306,9 +364,12 @@ class _CartItemTile extends StatelessWidget {
                       style: const TextStyle(fontWeight: FontWeight.bold),
                     ),
                     IconButton(
+                      tooltip: 'Aumentar quantidade',
                       visualDensity: VisualDensity.compact,
-                      onPressed: () =>
-                          cart.setQuantity(product.id, item.quantity + 1),
+                      onPressed: item.quantity >= CartProvider.maxQuantity
+                          ? null
+                          : () =>
+                              cart.setQuantity(product.id, item.quantity + 1),
                       icon: const Icon(Icons.add_circle_outline),
                     ),
                     const Spacer(),

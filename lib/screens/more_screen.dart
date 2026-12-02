@@ -2,11 +2,16 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../providers/auth_provider.dart';
-import 'profile_screen.dart';
-import 'cart_screen.dart';
+import '../providers/library_provider.dart';
 import 'categories_screen.dart';
+import 'library_screens.dart';
+import 'notifications_screen.dart';
+import 'orders_screen.dart';
+import 'profile_screen.dart';
+import 'search_screen.dart';
 import 'seller_central_screen.dart';
 import 'store_form_screen.dart';
+import '../widgets/app_bottom_nav.dart';
 
 
 class MoreScreen extends StatelessWidget {
@@ -25,8 +30,17 @@ class MoreScreen extends StatelessWidget {
     'Acessórios',
   ];
 
+  void _open(BuildContext context, Widget screen) {
+    Navigator.push(context, MaterialPageRoute(builder: (_) => screen));
+  }
+
+  static Widget? _count(int n) => n == 0
+      ? null
+      : Text('$n', style: const TextStyle(color: Colors.grey, fontSize: 14));
+
   @override
   Widget build(BuildContext context) {
+    final library = context.watch<LibraryProvider>();
     return Scaffold(
       backgroundColor: Colors.white,
 
@@ -123,25 +137,33 @@ class MoreScreen extends StatelessWidget {
                   _MoreMenuItem(
                     icon: Icons.notifications_none,
                     title: 'Notificações',
-                    onTap: () {},
+                    onTap: () => _open(context, const NotificationsScreen()),
+                  ),
+
+                  _MoreMenuItem(
+                    icon: Icons.receipt_long_outlined,
+                    title: 'Meus pedidos',
+                    onTap: () => _open(context, const OrdersScreen()),
                   ),
 
                   _MoreMenuItem(
                     icon: Icons.favorite_border,
                     title: 'Favoritos',
-                    onTap: () {},
+                    trailing: _count(library.favoriteIds.length),
+                    onTap: () => _open(context, const FavoritesScreen()),
                   ),
 
                   _MoreMenuItem(
                     icon: Icons.history,
                     title: 'Histórico',
-                    onTap: () {},
+                    onTap: () => _open(context, const HistoryScreen()),
                   ),
 
                   _MoreMenuItem(
                     icon: Icons.storefront_outlined,
                     title: 'Lojas que sigo',
-                    onTap: () {},
+                    trailing: _count(library.followedStoreIds.length),
+                    onTap: () => _open(context, const FollowedStoresScreen()),
                   ),
 
                   const _SectionDivider(),
@@ -149,9 +171,16 @@ class MoreScreen extends StatelessWidget {
                   ...categories.map(
                     (category) {
                       return _MoreMenuItem(
-                        icon: Icons.category_outlined,
+                        icon: CategoriesScreen.categoryIcons[category] ??
+                            Icons.category_outlined,
                         title: category,
-                        onTap: () {},
+                        onTap: () => _open(
+                          context,
+                          SearchScreen(
+                            initialCategory:
+                                category == 'Tudo' ? null : category,
+                          ),
+                        ),
                       );
                     },
                   ),
@@ -184,11 +213,6 @@ class MoreScreen extends StatelessWidget {
                     },
                   ),
 
-                  _MoreMenuItem(
-                    icon: Icons.receipt_long_outlined,
-                    title: 'Faturamento',
-                    onTap: () {},
-                  ),
 
                   const _SectionDivider(),
 
@@ -211,12 +235,6 @@ class MoreScreen extends StatelessWidget {
                     onTap: () => confirmLogout(context),
                   ),
 
-                  _MoreMenuItem(
-                    icon: Icons.settings_outlined,
-                    title: 'Configurações',
-                    onTap: () {},
-                  ),
-
                   const SizedBox(height: 24),
                 ],
               ),
@@ -225,58 +243,7 @@ class MoreScreen extends StatelessWidget {
         ],
       ),
 
-      bottomNavigationBar: BottomNavigationBar(
-        currentIndex: 3,
-        type: BottomNavigationBarType.fixed,
-        backgroundColor: Colors.white,
-        selectedItemColor: Colors.orange,
-        unselectedItemColor: Colors.black,
-        onTap: (index) {
-          if (index == 0) {
-            Navigator.of(context).popUntil((route) => route.isFirst);
-          }
-
-          if (index == 1) {
-            Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (context) => const CategoriesScreen(),
-              ),
-            );
-          }
-
-          if (index == 2) {
-          Navigator.push(
-          context,
-          MaterialPageRoute(
-          builder: (context) => const CartScreen(),
-          ),
-        );
-      }
-    },
-        items: const [
-          BottomNavigationBarItem(
-            icon: Icon(Icons.home_outlined),
-            activeIcon: Icon(Icons.home),
-            label: 'Início',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.grid_view_outlined),
-            activeIcon: Icon(Icons.grid_view),
-            label: 'Categorias',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.shopping_cart_outlined),
-            activeIcon: Icon(Icons.shopping_cart),
-            label: 'Carrinho',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.menu),
-            activeIcon: Icon(Icons.menu),
-            label: 'Mais',
-          ),
-        ],
-      ),
+      bottomNavigationBar: const AppBottomNav(currentIndex: 3),
     );
   }
 }
@@ -285,11 +252,13 @@ class _MoreMenuItem extends StatelessWidget {
   final IconData icon;
   final String title;
   final VoidCallback onTap;
+  final Widget? trailing;
 
   const _MoreMenuItem({
     required this.icon,
     required this.title,
     required this.onTap,
+    this.trailing,
   });
 
   @override
@@ -323,6 +292,7 @@ class _MoreMenuItem extends StatelessWidget {
                   ),
                 ),
               ),
+              ?trailing,
             ],
           ),
         ),

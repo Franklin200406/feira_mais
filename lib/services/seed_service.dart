@@ -26,13 +26,31 @@ class SeedService {
   }
 
   /// Retorna a quantidade de documentos gravados (lojas + produtos).
+  /// Lojas de exemplo que já pertencem a outra conta são puladas (as regras
+  /// do Firestore não deixam alterar loja alheia), junto com seus produtos.
   static Future<int> run() async {
     final uid = _requireUid();
     final db = FirebaseFirestore.instance;
     final writes = <MapEntry<DocumentReference<Map<String, dynamic>>,
         Map<String, dynamic>>>[];
 
+    final existing = await Future.wait(
+      seedStores.map((s) => db.collection('stores').doc(s.id).get()),
+    );
+    final skipped = <String>{
+      for (final doc in existing)
+        if (doc.exists && doc.data()?['ownerId'] != uid) doc.id,
+    };
+    if (skipped.length == seedStores.length) {
+      throw FirebaseException(
+        plugin: 'cloud_firestore',
+        code: 'already-exists',
+        message: 'Os dados de exemplo já foram carregados por outra conta.',
+      );
+    }
+
     for (final s in seedStores) {
+      if (skipped.contains(s.id)) continue;
       writes.add(MapEntry(db.collection('stores').doc(s.id), {
         'ownerId': uid,
         'name': s.name,
@@ -50,6 +68,7 @@ class SeedService {
 
     for (var i = 0; i < seedProducts.length; i++) {
       final p = seedProducts[i];
+      if (skipped.contains(p.storeId)) continue;
       writes.add(MapEntry(db.collection('products').doc(_productId(i, p.storeId)), {
         'storeId': p.storeId,
         'ownerId': uid,

@@ -44,6 +44,9 @@ class ProfileScreen extends StatefulWidget {
 
 class _ProfileScreenState extends State<ProfileScreen> {
   final _formKey = GlobalKey<FormState>();
+  // Depois da 1ª tentativa de envio, os erros somem assim que o campo é
+  // corrigido.
+  AutovalidateMode _autovalidate = AutovalidateMode.disabled;
   final _nameCtrl = TextEditingController();
   final _phoneCtrl = TextEditingController();
   bool _editing = false;
@@ -80,7 +83,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   Future<void> _save() async {
-    if (!_formKey.currentState!.validate()) return;
+    if (!_formKey.currentState!.validate()) {
+      setState(() => _autovalidate = AutovalidateMode.onUserInteraction);
+      return;
+    }
     FocusScope.of(context).unfocus();
     final auth = context.read<AuthProvider>();
     final messenger = ScaffoldMessenger.of(context);
@@ -152,6 +158,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               if (_editing)
                 Form(
                   key: _formKey,
+                  autovalidateMode: _autovalidate,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [

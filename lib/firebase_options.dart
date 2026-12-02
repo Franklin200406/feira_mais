@@ -13,7 +13,8 @@
 // necessário adicioná-lo se você quiser usar o google-services.json.
 //
 // Habilite no console do Firebase: Authentication (E-mail/senha), Cloud
-// Firestore e Storage. Publique as regras de firestore.rules e storage.rules.
+// Firestore e Realtime Database. Publique as regras de firestore.rules e
+// database.rules.json (o Storage não é usado).
 
 import 'package:firebase_core/firebase_core.dart' show FirebaseOptions;
 import 'package:flutter/foundation.dart'
@@ -46,6 +47,7 @@ class DefaultFirebaseOptions {
     messagingSenderId: '788386504447',
     projectId: 'feiramais-pi',
     authDomain: 'feiramais-pi.firebaseapp.com',
+    databaseURL: 'https://feiramais-pi-default-rtdb.firebaseio.com',
     storageBucket: 'feiramais-pi.firebasestorage.app',
   );
 
@@ -54,6 +56,7 @@ class DefaultFirebaseOptions {
     appId: '1:788386504447:android:0e77e0fa1cef6739aeb6ca',
     messagingSenderId: '788386504447',
     projectId: 'feiramais-pi',
+    databaseURL: 'https://feiramais-pi-default-rtdb.firebaseio.com',
     storageBucket: 'feiramais-pi.firebasestorage.app',
   );
 

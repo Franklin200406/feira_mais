@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 
 import '../models/store.dart';
 import '../providers/auth_provider.dart';
+import '../providers/library_provider.dart';
 import '../providers/product_provider.dart';
 import '../providers/store_provider.dart';
 import '../utils/product_filter.dart';
@@ -123,6 +124,7 @@ class _StoreScreenState extends State<StoreScreen> {
                         ],
                       ),
                     ),
+                    if (!isOwner) _FollowButton(storeId: store.id),
                   ],
                 ),
 
@@ -186,7 +188,9 @@ class _StoreScreenState extends State<StoreScreen> {
                       const SizedBox(height: 12),
                       _StoreInfoRow(
                         icon: Icons.shopping_bag_outlined,
-                        text: '${storeProducts.length} produtos na vitrine',
+                        text: storeProducts.length == 1
+                            ? '1 produto na vitrine'
+                            : '${storeProducts.length} produtos na vitrine',
                       ),
                     ],
                   ),
@@ -300,5 +304,50 @@ class _SectionTitle extends StatelessWidget {
         style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
       ),
     );
+  }
+}
+
+
+/// Seguir / deixar de seguir a loja (Realtime Database: follows/{uid}).
+class _FollowButton extends StatelessWidget {
+  const _FollowButton({required this.storeId});
+
+  final String storeId;
+
+  Future<void> _toggle(BuildContext context) async {
+    final library = context.read<LibraryProvider>();
+    final messenger = ScaffoldMessenger.of(context);
+    final now = await library.toggleFollow(storeId);
+    messenger.hideCurrentSnackBar();
+    messenger.showSnackBar(SnackBar(
+      content: Text(switch (now) {
+        true => 'Você está seguindo esta loja',
+        false => 'Você deixou de seguir esta loja',
+        null => library.error ?? 'Não foi possível atualizar',
+      }),
+    ));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final following =
+        context.select<LibraryProvider, bool>((l) => l.isFollowing(storeId));
+    return following
+        ? OutlinedButton.icon(
+            onPressed: () => _toggle(context),
+            // O tema usa largura infinita nos botões; aqui ele fica compacto.
+            style: OutlinedButton.styleFrom(minimumSize: const Size(0, 40)),
+            icon: const Icon(Icons.check, size: 18),
+            label: const Text('Seguindo'),
+          )
+        : FilledButton.icon(
+            onPressed: () => _toggle(context),
+            style: FilledButton.styleFrom(
+              backgroundColor: Colors.orange,
+              minimumSize: const Size(0, 40),
+            ),
+            icon: const Icon(Icons.add, size: 18),
+            label: const Text('Seguir'),
+          );
   }
 }

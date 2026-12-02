@@ -7,25 +7,75 @@ service cloud.firestore {
       return request.auth != null;
     }
 
+    function isText(field, min, max) {
+      return request.resource.data[field] is string
+        && request.resource.data[field].size() >= min
+        && request.resource.data[field].size() <= max;
+    }
+
     match /users/{uid} {
       allow read, write: if signedIn() && request.auth.uid == uid;
     }
 
+    function validStore() {
+      return isText('name', 2, 80)
+        && isText('segment', 2, 80)
+        && isText('address', 0, 200)
+        && request.resource.data.ownerId == request.auth.uid;
+    }
+
     match /stores/{storeId} {
       allow read: if signedIn();
-      allow create: if signedIn() && request.resource.data.ownerId == request.auth.uid;
+      allow create: if signedIn() && validStore();
       allow update: if signedIn()
         && resource.data.ownerId == request.auth.uid
-        && request.resource.data.ownerId == request.auth.uid;
+        && validStore();
       allow delete: if signedIn() && resource.data.ownerId == request.auth.uid;
+    }
+
+    // O produto precisa apontar para uma loja do próprio usuário. getAfter()
+    // enxerga lojas criadas no mesmo batch (dados de exemplo).
+    function ownsTargetStore() {
+      let store = getAfter(/databases/$(database)/documents/stores/$(request.resource.data.storeId));
+      return store != null && store.data.ownerId == request.auth.uid;
+    }
+
+    function validProduct() {
+      let d = request.resource.data;
+      return isText('name', 2, 120)
+        && isText('category', 1, 60)
+        && d.price is number && d.price > 0
+        && (d.originalPrice == null || (d.originalPrice is number && d.originalPrice > d.price))
+        && d.ownerId == request.auth.uid
+        && d.storeId is string
+        && ownsTargetStore();
+    }
+
+    // Pedidos: só o comprador lê; o único update permitido é cancelar um
+    // pedido ainda "recebido".
+    match /orders/{orderId} {
+      allow read: if signedIn() && resource.data.buyerId == request.auth.uid;
+      allow create: if signedIn()
+        && request.resource.data.buyerId == request.auth.uid
+        && request.resource.data.items is list
+        && request.resource.data.items.size() > 0
+        && request.resource.data.total is number
+        && request.resource.data.total > 0
+        && request.resource.data.status == 'recebido';
+      allow update: if signedIn()
+        && resource.data.buyerId == request.auth.uid
+        && resource.data.status == 'recebido'
+        && request.resource.data.status == 'cancelado'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status']);
+      allow delete: if false;
     }
 
     match /products/{productId} {
       allow read: if signedIn();
-      allow create: if signedIn() && request.resource.data.ownerId == request.auth.uid;
+      allow create: if signedIn() && validProduct();
       allow update: if signedIn()
         && resource.data.ownerId == request.auth.uid
-        && request.resource.data.ownerId == request.auth.uid;
+        && validProduct();
       allow delete: if signedIn() && resource.data.ownerId == request.auth.uid;
     }
   }

@@ -11,12 +11,10 @@ import '../providers/store_provider.dart';
 import '../widgets/state_views.dart';
 import 'search_screen.dart';
 import '../screens/notifications_screen.dart';
-import '../screens/cart_screen.dart';
-import '../screens/categories_screen.dart';
-import '../screens/more_screen.dart';
 import '../widgets/category_carousel.dart';
 import '../widgets/outdoor_carousel.dart';
 import '../widgets/product_grid.dart';
+import '../widgets/app_bottom_nav.dart';
 
 class HomeScreen extends StatefulWidget {
   final String initialCategory;
@@ -272,7 +270,10 @@ return Scaffold(
         title: Row(
           children: [
             // Foto de perfil
-            GestureDetector(
+            Semantics(
+              button: true,
+              label: 'Meu perfil',
+              child: GestureDetector(
               onTap: () {
               _showProfilePopup(context);
              },
@@ -286,6 +287,7 @@ return Scaffold(
               ),
             ),
           ),
+            ),
 
             const SizedBox(width: 10),
 
@@ -327,6 +329,7 @@ return Scaffold(
 
             // Notificações
            IconButton(
+            tooltip: 'Notificações',
             onPressed: () {
              Navigator.push(
               context,
@@ -371,63 +374,7 @@ return Scaffold(
   ),
 
   // Barra de navegação inferior fixa
-bottomNavigationBar: BottomNavigationBar(
-  currentIndex: 0,
-  type: BottomNavigationBarType.fixed,
-  backgroundColor: Colors.white,
-  selectedItemColor: Colors.orange,
-  unselectedItemColor: Colors.black,
-  onTap: (index) {
-          if (index == 1) {
-            Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (context) => const CategoriesScreen(),
-              ),
-            );
-          }
-
-  if (index == 2) {
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (context) => const CartScreen(),
-      ),
-    );
-  }
-
-  if (index == 3) {
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (context) => const MoreScreen(),
-      ),
-    );
-  }
-},
-  items: const [
-    BottomNavigationBarItem(
-      icon: Icon(Icons.home_outlined),
-      activeIcon: Icon(Icons.home),
-      label: 'Início',
-    ),
-    BottomNavigationBarItem(
-      icon: Icon(Icons.grid_view_outlined),
-      activeIcon: Icon(Icons.grid_view),
-      label: 'Categorias',
-    ),
-    BottomNavigationBarItem(
-      icon: Icon(Icons.shopping_cart_outlined),
-      activeIcon: Icon(Icons.shopping_cart),
-      label: 'Carrinho',
-    ),
-    BottomNavigationBarItem(
-      icon: Icon(Icons.menu),
-      activeIcon: Icon(Icons.menu),
-      label: 'Mais',
-    ),
-  ],
-),
+bottomNavigationBar: const AppBottomNav(currentIndex: 0),
 
     );
   }

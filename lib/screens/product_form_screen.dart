@@ -10,6 +10,8 @@ import '../utils/formatters.dart';
 import '../utils/validators.dart' as v;
 import '../widgets/image_picker_field.dart';
 import '../utils/app_image.dart';
+import '../services/storage_service.dart';
+import '../utils/firebase_errors.dart';
 
 /// Criar ou editar um produto de uma loja.
 class ProductFormScreen extends StatefulWidget {
@@ -28,6 +30,10 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
   static const int _maxExtra = 3;
 
   final _formKey = GlobalKey<FormState>();
+  // Depois da 1ª tentativa de envio, os erros somem assim que o campo é
+  // corrigido.
+  AutovalidateMode _autovalidate = AutovalidateMode.disabled;
+  final _storage = StorageService();
   final _nameController = TextEditingController();
   final _priceController = TextEditingController();
   final _originalController = TextEditingController();
@@ -113,13 +119,18 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
     );
     if (source == null) return;
     try {
-      final picked = await ImagePicker()
-          .pickImage(source: source, maxWidth: 1600, imageQuality: 85);
+      // Mesma compressão da capa: garante que o documento caiba no Firestore.
+      final picked = await _storage.pick(source);
       if (picked != null && mounted) setState(() => _extras.add(picked));
-    } catch (_) {
+    } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Não foi possível acessar a imagem.')),
+          SnackBar(
+            content: Text(
+                e is ImageTooLargeException || e is InvalidImageException
+                    ? translateError(e)
+                    : 'Não foi possível acessar a imagem.'),
+          ),
         );
       }
     }
@@ -127,6 +138,7 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
 
   Future<void> _submit() async {
     final valid = _formKey.currentState!.validate();
+    if (!valid) _autovalidate = AutovalidateMode.onUserInteraction;
     final hasCover = _cover != null || (widget.product?.imageUrl ?? '').isNotEmpty;
     setState(() => _coverError = !hasCover);
     if (!valid || !hasCover) return;
@@ -171,9 +183,10 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
     setState(() => _saving = false);
     if (ok) {
       messenger.showSnackBar(SnackBar(
-        content: Text(_isEditing
-            ? 'Produto "${product.name}" atualizado.'
-            : 'Produto "${product.name}" cadastrado!'),
+        content: Text(provider.takeNotice() ??
+            (_isEditing
+                ? 'Produto "${product.name}" atualizado.'
+                : 'Produto "${product.name}" cadastrado!')),
       ));
       navigator.pop();
     } else {
@@ -226,6 +239,7 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
         absorbing: _saving,
         child: Form(
           key: _formKey,
+          autovalidateMode: _autovalidate,
           child: ListView(
             padding: const EdgeInsets.all(16),
             children: [
@@ -249,6 +263,7 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
               TextFormField(
                 controller: _nameController,
                 textCapitalization: TextCapitalization.sentences,
+                maxLength: 120,
                 decoration: const InputDecoration(
                   labelText: 'Nome do produto',
                   prefixIcon: Icon(Icons.shopping_bag_outlined),
@@ -282,6 +297,7 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
                         labelText: 'Preço',
                         prefixText: 'R\$ ',
                       ),
+                      inputFormatters: priceInputFormatters,
                       validator: v.price,
                     ),
                   ),
@@ -296,6 +312,7 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
                         helperText: 'Opcional (promoção)',
                         prefixText: 'R\$ ',
                       ),
+                      inputFormatters: priceInputFormatters,
                       validator: _validateOriginal,
                     ),
                   ),
@@ -305,6 +322,7 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
               TextFormField(
                 controller: _descController,
                 textCapitalization: TextCapitalization.sentences,
+                maxLength: 2000,
                 minLines: 3,
                 maxLines: 6,
                 decoration: const InputDecoration(

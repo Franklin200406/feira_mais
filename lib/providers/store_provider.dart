@@ -7,6 +7,7 @@ import '../models/store.dart';
 import '../services/storage_service.dart';
 import '../services/store_service.dart';
 import '../utils/firebase_errors.dart';
+import '../utils/offline.dart';
 
 class StoreProvider extends ChangeNotifier {
   StoreProvider({StoreService? service, StorageService? storage})
@@ -75,10 +76,26 @@ class StoreProvider extends ChangeNotifier {
     if (_uid != null) _listen();
   }
 
+  /// Aviso para a tela mostrar após uma operação concluída (ex.: offline).
+  String? notice;
+
+  /// Devolve e limpa o aviso pendente.
+  String? takeNotice() {
+    final n = notice;
+    notice = null;
+    return n;
+  }
+
   Future<bool> _run(Future<void> Function() action) async {
     error = null;
+    notice = null;
     try {
       await action();
+      return true;
+    } on OfflineWriteException {
+      // A escrita está na fila do Firestore; não é falha (e reenviar
+      // duplicaria o item).
+      notice = offlineNotice;
       return true;
     } catch (e) {
       error = translateError(e);
@@ -105,7 +122,7 @@ class StoreProvider extends ChangeNotifier {
         );
         toSave = toSave.copyWith(imageUrl: url);
       }
-      await _service.create(toSave);
+      await _service.create(toSave).orOffline();
     });
   }
 
@@ -119,11 +136,11 @@ class StoreProvider extends ChangeNotifier {
         );
         final old = store.imageUrl;
         toSave = store.copyWith(imageUrl: url);
-        await _service.update(toSave);
+        await _service.update(toSave).orOffline();
         await _storage.deleteByUrl(old).catchError((_) {});
         return;
       }
-      await _service.update(toSave);
+      await _service.update(toSave).orOffline();
     });
   }
 
@@ -131,7 +148,7 @@ class StoreProvider extends ChangeNotifier {
   Future<bool> delete(String id) {
     final store = byId(id);
     return _run(() async {
-      await _service.delete(id);
+      await _service.delete(id).orOffline();
       if (store != null) {
         await _storage.deleteByUrl(store.imageUrl).catchError((_) {});
       }

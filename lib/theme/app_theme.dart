@@ -28,11 +28,8 @@ class AppTheme {
         elevation: 0,
         scrolledUnderElevation: 1,
         centerTitle: false,
-        titleTextStyle: const TextStyle(
-          color: Colors.black87,
-          fontSize: 20,
-          fontWeight: FontWeight.w600,
-        ),
+        // Sem titleTextStyle aqui: com uma cor fixa, o título ficava preto
+        // até nas AppBars roxas que definem foregroundColor branco.
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,

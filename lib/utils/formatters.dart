@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 
 final NumberFormat _brl = NumberFormat.currency(
@@ -23,3 +24,9 @@ double? parsePrice(String input) {
   }
   return double.tryParse(s);
 }
+
+/// Só dígitos, vírgula e ponto (o teclado numérico não filtra na web).
+final List<TextInputFormatter> priceInputFormatters = [
+  FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
+  LengthLimitingTextInputFormatter(12),
+];

@@ -298,7 +298,7 @@ class _ManagedStoreCardState extends State<_ManagedStoreCard> {
     messenger.showSnackBar(SnackBar(
       backgroundColor: success ? null : errorColor,
       content: Text(success
-          ? 'Loja "${store.name}" excluída.'
+          ? (provider.takeNotice() ?? 'Loja "${store.name}" excluída.')
           : (provider.error ?? 'Não foi possível excluir a loja.')),
     ));
   }
@@ -574,7 +574,7 @@ class _ProductTileState extends State<_ProductTile> {
     messenger.showSnackBar(SnackBar(
       backgroundColor: success ? null : errorColor,
       content: Text(success
-          ? 'Produto "${product.name}" excluído.'
+          ? (provider.takeNotice() ?? 'Produto "${product.name}" excluído.')
           : (provider.error ?? 'Não foi possível excluir o produto.')),
     ));
   }

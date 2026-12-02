@@ -14,6 +14,9 @@ class ForgotPasswordScreen extends StatefulWidget {
 
 class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
   final _formKey = GlobalKey<FormState>();
+  // Depois da 1ª tentativa de envio, os erros somem assim que o campo é
+  // corrigido.
+  AutovalidateMode _autovalidate = AutovalidateMode.disabled;
   final _emailCtrl = TextEditingController();
   bool _sent = false;
 
@@ -24,7 +27,10 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
   }
 
   Future<void> _submit() async {
-    if (!_formKey.currentState!.validate()) return;
+    if (!_formKey.currentState!.validate()) {
+      setState(() => _autovalidate = AutovalidateMode.onUserInteraction);
+      return;
+    }
     FocusScope.of(context).unfocus();
     final auth = context.read<AuthProvider>();
     final messenger = ScaffoldMessenger.of(context);
@@ -88,6 +94,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                     )
                   : Form(
                       key: _formKey,
+                      autovalidateMode: _autovalidate,
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [

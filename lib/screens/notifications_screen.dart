@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../providers/product_provider.dart';
 import '../providers/store_provider.dart';
+import 'orders_screen.dart';
 
 class NotificationsScreen extends StatelessWidget {
   const NotificationsScreen({super.key});
@@ -49,11 +50,14 @@ class NotificationsScreen extends StatelessWidget {
                     : 'Há $storeCount lojas cadastradas na plataforma.'),
           ),
           const SizedBox(height: 12),
-          const _NotificationItem(
+          _NotificationItem(
             icon: Icons.shopping_bag_outlined,
             title: 'Acompanhe seus pedidos',
-            description:
-                'Quando você realizar uma compra, poderá acompanhar suas atualizações aqui.',
+            description: 'Toque para ver o status das suas compras.',
+            onTap: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const OrdersScreen()),
+            ),
           ),
         ],
       ),
@@ -65,16 +69,18 @@ class _NotificationItem extends StatelessWidget {
   final IconData icon;
   final String title;
   final String description;
+  final VoidCallback? onTap;
 
   const _NotificationItem({
     required this.icon,
     required this.title,
     required this.description,
+    this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    final card = Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: Colors.grey.shade100,
@@ -118,8 +124,16 @@ class _NotificationItem extends StatelessWidget {
               ],
             ),
           ),
+          if (onTap != null)
+            const Icon(Icons.chevron_right, color: Colors.deepPurple),
         ],
       ),
+    );
+    if (onTap == null) return card;
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(14),
+      child: card,
     );
   }
 }

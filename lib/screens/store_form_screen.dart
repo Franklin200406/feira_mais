@@ -22,6 +22,9 @@ class StoreFormScreen extends StatefulWidget {
 
 class _StoreFormScreenState extends State<StoreFormScreen> {
   final _formKey = GlobalKey<FormState>();
+  // Depois da 1ª tentativa de envio, os erros somem assim que o campo é
+  // corrigido.
+  AutovalidateMode _autovalidate = AutovalidateMode.disabled;
   final _nameController = TextEditingController();
   final _addressController = TextEditingController();
   final _sloganController = TextEditingController();
@@ -83,7 +86,10 @@ class _StoreFormScreenState extends State<StoreFormScreen> {
   }
 
   Future<void> _submit() async {
-    if (!_formKey.currentState!.validate()) return;
+    if (!_formKey.currentState!.validate()) {
+      setState(() => _autovalidate = AutovalidateMode.onUserInteraction);
+      return;
+    }
     final provider = context.read<StoreProvider>();
     final messenger = ScaffoldMessenger.of(context);
     final navigator = Navigator.of(context);
@@ -114,9 +120,10 @@ class _StoreFormScreenState extends State<StoreFormScreen> {
     setState(() => _saving = false);
     if (ok) {
       messenger.showSnackBar(SnackBar(
-        content: Text(_isEditing
-            ? 'Loja "${store.name}" atualizada.'
-            : 'Loja "${store.name}" criada com sucesso!'),
+        content: Text(provider.takeNotice() ??
+            (_isEditing
+                ? 'Loja "${store.name}" atualizada.'
+                : 'Loja "${store.name}" criada com sucesso!')),
       ));
       navigator.pop();
     } else {
@@ -136,6 +143,7 @@ class _StoreFormScreenState extends State<StoreFormScreen> {
         absorbing: _saving,
         child: Form(
           key: _formKey,
+          autovalidateMode: _autovalidate,
           child: ListView(
             padding: const EdgeInsets.all(16),
             children: [
@@ -163,6 +171,7 @@ class _StoreFormScreenState extends State<StoreFormScreen> {
               TextFormField(
                 controller: _nameController,
                 textCapitalization: TextCapitalization.words,
+                maxLength: 80,
                 decoration: const InputDecoration(
                   labelText: 'Nome da loja',
                   prefixIcon: Icon(Icons.storefront_outlined),
@@ -187,6 +196,7 @@ class _StoreFormScreenState extends State<StoreFormScreen> {
               TextFormField(
                 controller: _addressController,
                 textCapitalization: TextCapitalization.sentences,
+                maxLength: 200,
                 decoration: const InputDecoration(
                   labelText: 'Endereço',
                   hintText: 'Rua, número – bairro',

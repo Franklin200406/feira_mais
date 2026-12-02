@@ -1,10 +1,12 @@
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:provider/provider.dart';
 
 import 'firebase_options.dart';
 import 'providers/auth_provider.dart';
 import 'providers/cart_provider.dart';
+import 'providers/library_provider.dart';
 import 'providers/product_provider.dart';
 import 'providers/store_provider.dart';
 import 'screens/auth/auth_gate.dart';
@@ -36,7 +38,6 @@ class FeiraMaisApp extends StatelessWidget {
     return MultiProvider(
       providers: [
         ChangeNotifierProvider(create: (_) => AuthProvider()),
-        ChangeNotifierProvider(create: (_) => CartProvider()),
         ChangeNotifierProxyProvider<AuthProvider, StoreProvider>(
           create: (_) => StoreProvider(),
           update: (_, auth, stores) => stores!..bindUser(auth.user?.uid),
@@ -45,11 +46,27 @@ class FeiraMaisApp extends StatelessWidget {
           create: (_) => ProductProvider(),
           update: (_, auth, products) => products!..bindUser(auth.user?.uid),
         ),
+        // Carrinho, favoritos, lojas seguidas e histórico: Realtime Database.
+        ChangeNotifierProxyProvider2<AuthProvider, ProductProvider,
+            CartProvider>(
+          create: (_) => CartProvider(),
+          update: (_, auth, products, cart) =>
+              cart!..bind(auth.user?.uid, products.all),
+        ),
+        ChangeNotifierProxyProvider<AuthProvider, LibraryProvider>(
+          create: (_) => LibraryProvider(),
+          update: (_, auth, library) => library!..bindUser(auth.user?.uid),
+        ),
       ],
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
         title: 'Feira +',
         theme: AppTheme.light,
+        // Textos internos do Flutter (contador de caracteres, "Voltar",
+        // botões de diálogos) em português.
+        locale: const Locale('pt', 'BR'),
+        supportedLocales: const [Locale('pt', 'BR')],
+        localizationsDelegates: GlobalMaterialLocalizations.delegates,
         home: const AuthGate(),
       ),
     );
@@ -89,7 +106,7 @@ class FirebaseErrorApp extends StatelessWidget {
                     'Crie um projeto no console do Firebase e, na raiz do app, '
                     'rode:\n\nflutterfire configure\n\n'
                     'Depois habilite Authentication (e-mail/senha), Cloud '
-                    'Firestore e Storage, e execute o app novamente.',
+                    'Firestore e Realtime Database, e execute o app novamente.',
                     textAlign: TextAlign.center,
                   ),
                   const SizedBox(height: 16),

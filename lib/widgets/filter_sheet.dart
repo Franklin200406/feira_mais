@@ -30,6 +30,31 @@ class _FilterSheetState extends State<FilterSheet> {
   late RangeValues _range;
   late bool _onlyOnSale;
   late ProductSort _sort;
+  final _minCtrl = TextEditingController();
+  final _maxCtrl = TextEditingController();
+
+  String _fmt(double v) => v.toStringAsFixed(0);
+
+  void _syncFields() {
+    _minCtrl.text = _range.start <= 0 ? '' : _fmt(_range.start);
+    _maxCtrl.text = _range.end >= _limit ? '' : _fmt(_range.end);
+  }
+
+  /// Digitar o valor é mais preciso que o slider quando o teto é alto.
+  void _onFieldChanged() {
+    final min = parsePrice(_minCtrl.text) ?? 0;
+    final max = parsePrice(_maxCtrl.text) ?? _limit;
+    final start = min.clamp(0, _limit).toDouble();
+    final end = max.clamp(start, _limit).toDouble();
+    setState(() => _range = RangeValues(start, end));
+  }
+
+  @override
+  void dispose() {
+    _minCtrl.dispose();
+    _maxCtrl.dispose();
+    super.dispose();
+  }
 
   @override
   void initState() {
@@ -49,11 +74,13 @@ class _FilterSheetState extends State<FilterSheet> {
     );
     _onlyOnSale = provider.onlyOnSale;
     _sort = provider.sort;
+    _syncFields();
   }
 
   void _reset() {
     setState(() {
       _range = RangeValues(0, _limit);
+      _syncFields();
       _onlyOnSale = false;
       _sort = ProductSort.relevance;
     });
@@ -116,13 +143,42 @@ class _FilterSheetState extends State<FilterSheet> {
                   formatPrice(_range.start),
                   formatPrice(_range.end),
                 ),
-                onChanged: (v) => setState(() => _range = v),
+                onChanged: (v) => setState(() {
+                  _range = v;
+                  _syncFields();
+                }),
               ),
               Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(formatPrice(_range.start)),
-                  Text(formatPrice(_range.end)),
+                  Expanded(
+                    child: TextField(
+                      controller: _minCtrl,
+                      keyboardType: TextInputType.number,
+                      inputFormatters: priceInputFormatters,
+                      onChanged: (_) => _onFieldChanged(),
+                      decoration: InputDecoration(
+                        labelText: 'Mínimo',
+                        prefixText: 'R\$ ',
+                        hintText: formatPrice(0).replaceAll('R\$ ', ''),
+                        isDense: true,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: TextField(
+                      controller: _maxCtrl,
+                      keyboardType: TextInputType.number,
+                      inputFormatters: priceInputFormatters,
+                      onChanged: (_) => _onFieldChanged(),
+                      decoration: InputDecoration(
+                        labelText: 'Máximo',
+                        prefixText: 'R\$ ',
+                        hintText: _fmt(_limit),
+                        isDense: true,
+                      ),
+                    ),
+                  ),
                 ],
               ),
               const SizedBox(height: 8),

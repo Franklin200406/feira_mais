@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 
 import '../models/product.dart';
 import '../providers/cart_provider.dart';
+import '../providers/library_provider.dart';
 import '../providers/product_provider.dart';
 import '../providers/store_provider.dart';
 import '../utils/formatters.dart';
@@ -24,6 +25,31 @@ class ProductScreen extends StatefulWidget {
 
 class _ProductScreenState extends State<ProductScreen> {
   int quantity = 1;
+  late final Stream<int> _views;
+
+  @override
+  void initState() {
+    super.initState();
+    final library = context.read<LibraryProvider>();
+    _views = library.watchViews(widget.product.id);
+    // Histórico do usuário + contador de visualizações (Realtime Database).
+    library.registerView(widget.product.id);
+  }
+
+  Future<void> _toggleFavorite() async {
+    final messenger = ScaffoldMessenger.of(context);
+    final library = context.read<LibraryProvider>();
+    final added = await library.toggleFavorite(widget.product.id);
+    messenger.hideCurrentSnackBar();
+    messenger.showSnackBar(SnackBar(
+      behavior: SnackBarBehavior.floating,
+      content: Text(switch (added) {
+        true => 'Adicionado aos favoritos',
+        false => 'Removido dos favoritos',
+        null => library.error ?? 'Não foi possível atualizar os favoritos',
+      }),
+    ));
+  }
 
   // Versão mais recente do produto (reflete edições), com fallback ao recebido
   Product get product =>
@@ -43,13 +69,15 @@ class _ProductScreenState extends State<ProductScreen> {
   }
 
   void _addToCart() {
-    context.read<CartProvider>().add(widget.product, quantity: quantity);
+    final product = context.read<ProductProvider>().byId(widget.product.id) ??
+        widget.product;
+    context.read<CartProvider>().add(product, quantity: quantity);
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         backgroundColor: Colors.deepPurple,
         behavior: SnackBarBehavior.floating,
         content: Text(
-          '$quantity x ${widget.product.name} adicionado ao carrinho',
+          '$quantity x ${product.name} adicionado ao carrinho',
         ),
         action: SnackBarAction(
           label: 'Ver',
@@ -214,7 +242,18 @@ class _ProductScreenState extends State<ProductScreen> {
           style: TextStyle(fontWeight: FontWeight.bold),
         ),
         actions: [
+          Builder(builder: (context) {
+            final fav = context
+                .select<LibraryProvider, bool>((l) => l.isFavorite(product.id));
+            return IconButton(
+              tooltip: fav ? 'Remover dos favoritos' : 'Adicionar aos favoritos',
+              onPressed: _toggleFavorite,
+              icon: Icon(fav ? Icons.favorite : Icons.favorite_border,
+                  color: fav ? Colors.orange : Colors.white),
+            );
+          }),
           IconButton(
+            tooltip: 'Carrinho',
             onPressed: () {
               Navigator.push(
                 context,
@@ -275,6 +314,27 @@ class _ProductScreenState extends State<ProductScreen> {
           Text(
             product.name,
             style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+          ),
+
+          const SizedBox(height: 6),
+
+          // Visualizações em tempo real (Realtime Database)
+          StreamBuilder<int>(
+            stream: _views,
+            builder: (context, snap) {
+              final views = snap.data ?? 0;
+              return Row(
+                children: [
+                  Icon(Icons.visibility_outlined,
+                      size: 16, color: Colors.grey.shade600),
+                  const SizedBox(width: 4),
+                  Text(
+                    views == 1 ? '1 visualização' : '$views visualizações',
+                    style: TextStyle(fontSize: 13, color: Colors.grey.shade600),
+                  ),
+                ],
+              );
+            },
           ),
 
           const SizedBox(height: 12),

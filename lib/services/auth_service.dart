@@ -65,5 +65,7 @@ class AuthService {
       'name': name.trim(),
       'phone': phone.trim(),
     }, SetOptions(merge: true));
+    // Mantém o nome do Firebase Auth igual ao do perfil.
+    await _auth.currentUser?.updateDisplayName(name.trim());
   }
 }

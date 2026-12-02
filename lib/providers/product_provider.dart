@@ -7,6 +7,7 @@ import '../models/product.dart';
 import '../services/product_service.dart';
 import '../services/storage_service.dart';
 import '../utils/firebase_errors.dart';
+import '../utils/offline.dart';
 import '../utils/product_filter.dart';
 
 export '../utils/product_filter.dart' show ProductSort;
@@ -140,10 +141,26 @@ class ProductProvider extends ChangeNotifier {
     if (_uid != null) _listen();
   }
 
+  /// Aviso para a tela mostrar após uma operação concluída (ex.: offline).
+  String? notice;
+
+  /// Devolve e limpa o aviso pendente.
+  String? takeNotice() {
+    final n = notice;
+    notice = null;
+    return n;
+  }
+
   Future<bool> _run(Future<void> Function() action) async {
     error = null;
+    notice = null;
     try {
       await action();
+      return true;
+    } on OfflineWriteException {
+      // A escrita está na fila do Firestore; não é falha (e reenviar
+      // duplicaria o item).
+      notice = offlineNotice;
       return true;
     } catch (e) {
       error = translateError(e);
@@ -185,7 +202,7 @@ class ProductProvider extends ChangeNotifier {
         }
         toSave = toSave.copyWith(descriptionImages: urls);
       }
-      await _service.create(toSave);
+      await _service.create(toSave).orOffline();
     });
   }
 
@@ -210,7 +227,7 @@ class ProductProvider extends ChangeNotifier {
         }
         toSave = toSave.copyWith(descriptionImages: urls);
       }
-      await _service.update(toSave);
+      await _service.update(toSave).orOffline();
       if (oldCover != null) {
         await _storage.deleteByUrl(oldCover).catchError((_) {});
       }
@@ -220,7 +237,7 @@ class ProductProvider extends ChangeNotifier {
   Future<bool> delete(String id) {
     final product = byId(id);
     return _run(() async {
-      await _service.delete(id);
+      await _service.delete(id).orOffline();
       if (product != null) {
         for (final url in [product.imageUrl, ...product.descriptionImages]) {
           await _storage.deleteByUrl(url).catchError((_) {});

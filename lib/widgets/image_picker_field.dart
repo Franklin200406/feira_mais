@@ -49,9 +49,10 @@ class _ImagePickerFieldState extends State<ImagePickerField> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(e is ImageTooLargeException
-                ? translateError(e)
-                : 'Não foi possível acessar a imagem.'),
+            content: Text(
+                e is ImageTooLargeException || e is InvalidImageException
+                    ? translateError(e)
+                    : 'Não foi possível acessar a imagem.'),
           ),
         );
       }
