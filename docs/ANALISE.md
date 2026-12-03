@@ -58,7 +58,7 @@ Legenda: ✅ pronto · 🟡 depende de ação manual · ❌ falta
 | Requisito | Status |
 |---|---|
 | Descrição, arquitetura, tecnologias, modelagem (Mermaid + JSON) | ✅ |
-| Prints das telas | 🟡 (salvar em `docs/prints/`) |
+| Prints das telas | ✅ (19 telas em `docs/prints/`, exibidas na documentação técnica) |
 | Dificuldades e soluções | ✅ |
 
 ### 6. Apresentação

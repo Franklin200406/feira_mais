@@ -62,7 +62,7 @@ firestore.rules, database.rules.json, firestore.indexes.json, firebase.json
 ## Documentação
 - [Análise de requisitos](docs/ANALISE.md)
 - [Backlog e Kanban](docs/BACKLOG.md)
-- [Documentação técnica](docs/DOCUMENTACAO_TECNICA.md)
+- [Documentação técnica](docs/DOCUMENTACAO_TECNICA.md) (arquitetura, banco de dados, prints das telas, dificuldades)
 - [Roteiro de apresentação](docs/ROTEIRO_APRESENTACAO.md)
 - [Decisões](docs/DECISOES.md)
 - [Contrato de arquitetura](docs/CONTRATO.md)

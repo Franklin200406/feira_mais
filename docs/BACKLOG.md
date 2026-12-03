@@ -24,7 +24,7 @@
 
 **Concluídas:** telas estáticas iniciais; migração dos dados estáticos para Firestore; Auth (login/cadastro/reset/logout); AuthGate; CRUD de lojas e produtos; upload ao Storage; busca/filtros; Central do Vendedor; perfil; tema único; validadores; tradução de erros; seed; regras Firestore/Storage; testes unitários; documentação.
 
-**Pendentes (manuais):** criar projeto Firebase e rodar `flutterfire configure`; `firebase deploy` das regras/índices; tirar prints; preencher nomes dos integrantes; ensaiar a apresentação.
+**Pendentes (manuais):** criar projeto Firebase e rodar `flutterfire configure`; `firebase deploy` das regras/índices; preencher nomes dos integrantes; ensaiar a apresentação.
 
 ## Evolução do Kanban
 
